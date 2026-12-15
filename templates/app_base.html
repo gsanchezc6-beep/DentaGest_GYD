@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+{% block principal %}
+<div class="dg-app">
+  {# Barra lateral: fija en escritorio, panel deslizable (offcanvas) en móvil #}
+  <aside class="offcanvas-lg offcanvas-start dg-lateral" tabindex="-1" id="dg-menu" aria-labelledby="dg-menu-titulo">
+    <div class="offcanvas-header dg-lateral-cabecera">
+      <a href="{% url 'inicio' %}" class="d-flex align-items-center gap-2 text-decoration-none" id="dg-menu-titulo">
+        <img src="{% static 'img/logo-icono.png' %}" alt="" width="40" height="40">
+        <span class="dg-marca fs-5">Denta<span>Gest</span></span>
+      </a>
+      <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#dg-menu" aria-label="Cerrar menú"></button>
+    </div>
+    <nav class="offcanvas-body flex-column" aria-label="Módulos">
+      {% regroup menu by seccion as secciones %}
+      {% for seccion in secciones %}
+        {% if seccion.grouper %}<div class="dg-lateral-seccion">{{ seccion.grouper }}</div>{% endif %}
+        <ul class="nav flex-column">
+          {% for m in seccion.list %}
+          <li class="nav-item">
+            {% if m.url %}
+            <a class="nav-link {% if request.path == m.url %}active{% endif %}" href="{{ m.url }}" {% if request.path == m.url %}aria-current="page"{% endif %}>
+              <i class="bi bi-{{ m.icono }}" aria-hidden="true"></i> {{ m.nombre }}
+            </a>
+            {% else %}
+            <span class="nav-link disabled" aria-disabled="true" title="Disponible en un próximo incremento">
+              <i class="bi bi-{{ m.icono }}" aria-hidden="true"></i> {{ m.nombre }}
+              <span class="dg-pronto">Próximamente</span>
+            </span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="dg-contenido">
+    <header class="dg-superior">
+      <button class="btn dg-icono-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dg-menu" aria-controls="dg-menu" aria-label="Abrir menú">
+        <i class="bi bi-list fs-4" aria-hidden="true"></i>
+      </button>
+      <div class="ms-auto dropdown">
+        <button class="btn dg-usuario dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="dg-avatar" aria-hidden="true">{{ user.first_name|default:user.get_username|first|upper }}</span>
+          <span class="d-none d-sm-inline">{{ user.get_full_name|default:user.get_username }}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          <li><span class="dropdown-item-text small text-muted">{{ rol|default:"Sin rol" }}</span></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+              <button class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </header>
+    <main class="dg-pagina">{% block contenido %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

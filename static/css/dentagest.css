@@ -1,15 +1,20 @@
-/* Tema DentaGest: menta clínico sobre Bootstrap 5.3 */
+/* Tema DentaGest sobre Bootstrap 5.3. Colores tomados del logo:
+   azul marino #1e405b (texto "Denta"), verde menta #2ab097 ("Gest"), turquesa #4bf5db y azul #0c80c9 (diente).
+   Los tonos oscuros (#0a6aa8, #17806d) son versiones del logo con contraste AA para texto blanco. */
 :root {
-  --dg-menta: #3cb39a;
-  --dg-menta-oscuro: #2a8f7a;
-  --dg-menta-claro: #e6f7f2;
-  --dg-texto: #1f3b36;
-  --bs-primary: var(--dg-menta);
-  --bs-primary-rgb: 60, 179, 154;
+  --dg-marino: #1e405b;
+  --dg-azul: #0a6aa8;
+  --dg-menta: #2ab097;
+  --dg-menta-oscuro: #17806d;
+  --dg-turquesa: #4bf5db;
+  --dg-menta-claro: #e8f8f6;
+  --dg-texto: var(--dg-marino);
+  --bs-primary: var(--dg-menta-oscuro);
+  --bs-primary-rgb: 23, 128, 109;
   --bs-link-color: var(--dg-menta-oscuro);
-  --bs-link-hover-color: #1f6f5f;
-  --bs-link-color-rgb: 42, 143, 122;
-  --bs-link-hover-color-rgb: 31, 111, 95;
+  --bs-link-hover-color: var(--dg-azul);
+  --bs-link-color-rgb: 23, 128, 109;
+  --bs-link-hover-color-rgb: 10, 106, 168;
   --bs-body-color: var(--dg-texto);
   --bs-border-radius: .75rem;
   --bs-font-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -17,21 +22,28 @@
 
 body { background: var(--dg-menta-claro); }
 
+.dg-marca { font-weight: 700; color: var(--dg-marino); }
+.dg-marca span { color: var(--dg-menta); }
+.dg-logo-completo { width: 200px; height: auto; max-width: 70%; }
+
 .btn-primary {
-  --bs-btn-bg: var(--dg-menta);
-  --bs-btn-border-color: var(--dg-menta);
-  --bs-btn-hover-bg: var(--dg-menta-oscuro);
-  --bs-btn-hover-border-color: var(--dg-menta-oscuro);
-  --bs-btn-active-bg: var(--dg-menta-oscuro);
-  --bs-btn-active-border-color: var(--dg-menta-oscuro);
-  --bs-btn-disabled-bg: var(--dg-menta);
+  --bs-btn-bg: var(--dg-menta-oscuro);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-bg: var(--dg-azul);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--dg-azul);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-bg: var(--dg-menta-oscuro);
+  background-image: linear-gradient(90deg, var(--dg-azul), var(--dg-menta-oscuro));
   font-weight: 600;
   padding: .7rem 1rem;
+  transition: filter .2s, transform .2s;
 }
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 .form-control:focus {
   border-color: var(--dg-menta);
-  box-shadow: 0 0 0 .25rem rgba(60, 179, 154, .25);
+  box-shadow: 0 0 0 .25rem rgba(42, 176, 151, .25);
 }
 
 /* Pantallas de acceso (P-01 y recuperación) */
@@ -41,7 +53,7 @@ body { background: var(--dg-menta-claro); }
   min-height: 100vh;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, #d4f5ec 0%, #8fdcc8 50%, var(--dg-menta) 100%);
+  background: linear-gradient(135deg, #e3fbf7 0%, #9fe9dc 40%, #5cc6c9 70%, #3a9fd0 100%);
   background-size: 200% 200%;
   animation: dg-degradado 18s ease-in-out infinite alternate;
 }
@@ -90,7 +102,7 @@ body { background: var(--dg-menta-claro); }
 .dg-ver-clave {
   position: absolute; top: 1.8rem; right: .5rem; z-index: 5; /* centro del campo flotante, aunque haya mensaje de error debajo */
   transform: translateY(-50%);
-  border: 0; background: transparent; color: #5c7a74;
+  border: 0; background: transparent; color: #4a6478;
   width: 2.25rem; height: 2.25rem; border-radius: .5rem;
   display: grid; place-items: center;
 }
@@ -103,4 +115,54 @@ body { background: var(--dg-menta-claro); }
 @media (prefers-reduced-motion: reduce) {
   .dg-acceso, .dg-burbuja, .dg-acceso .card { animation: none; }
 }
-.dg-subtitulo { color: #5c7a74; font-size: .9rem; }
+.dg-subtitulo { color: #4a6478; font-size: .9rem; }
+
+/* Estructura general de la aplicación (P-02 en adelante) */
+.dg-app { display: flex; min-height: 100vh; }
+.dg-lateral { background: #fff; border-right: 1px solid #e3eef0; }
+@media (min-width: 992px) {
+  .dg-lateral { width: 264px; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; }
+  .dg-lateral .offcanvas-header { display: flex; } /* Bootstrap lo oculta en escritorio; aquí lleva la marca */
+}
+.dg-lateral-cabecera { padding: 1.25rem 1.25rem 1rem; }
+.dg-lateral .offcanvas-body { padding: 0 .75rem 1rem; display: flex; }
+.dg-lateral-seccion { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7b8fa0; margin: 1.1rem .75rem .35rem; }
+.dg-lateral .nav-link { display: flex; align-items: center; gap: .65rem; color: var(--dg-marino); border-radius: .6rem; padding: .55rem .75rem; font-weight: 500; }
+.dg-lateral .nav-link .bi { font-size: 1.1rem; }
+.dg-lateral .nav-link:hover { background: var(--dg-menta-claro); }
+.dg-lateral .nav-link.active { background: linear-gradient(90deg, rgba(10, 106, 168, .1), rgba(42, 176, 151, .14)); color: var(--dg-azul); font-weight: 600; }
+.dg-lateral .nav-link.disabled { color: #8a9aa8; }
+.dg-pronto { display: inline-block; margin-left: auto; font-size: .65rem; font-weight: 600; color: var(--dg-menta-oscuro); background: var(--dg-menta-claro); border-radius: 1rem; padding: .1rem .5rem; white-space: nowrap; }
+
+.dg-contenido { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dg-superior { display: flex; align-items: center; gap: .5rem; padding: .75rem 1.5rem; background: rgba(255, 255, 255, .8); backdrop-filter: blur(8px); border-bottom: 1px solid #e3eef0; position: sticky; top: 0; z-index: 10; }
+.dg-icono-btn { color: var(--dg-marino); }
+.dg-usuario { display: flex; align-items: center; gap: .5rem; color: var(--dg-marino); font-weight: 500; }
+.dg-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(135deg, var(--dg-azul), var(--dg-menta)); }
+.dg-pagina { padding: 1.75rem 1.5rem 3rem; max-width: 1280px; width: 100%; }
+@media (max-width: 575.98px) { .dg-pagina { padding: 1.25rem 1rem 2rem; } .dg-superior { padding: .6rem 1rem; } }
+
+.dg-fecha { color: #4a6478; font-size: .9rem; }
+
+.btn-outline-primary { --bs-btn-color: var(--dg-menta-oscuro); --bs-btn-border-color: var(--dg-menta-oscuro); --bs-btn-hover-bg: var(--dg-menta-oscuro); --bs-btn-hover-border-color: var(--dg-menta-oscuro); --bs-btn-disabled-color: var(--dg-menta-oscuro); --bs-btn-disabled-border-color: var(--dg-menta-oscuro); }
+
+.dg-indicador, .dg-panel { background: #fff; border-radius: 1rem; box-shadow: 0 .25rem 1rem rgba(30, 64, 91, .06); border: 1px solid #e8f1f3; }
+.dg-indicador { display: flex; gap: .9rem; align-items: flex-start; padding: 1.1rem; height: 100%; transition: transform .2s, box-shadow .2s; }
+.dg-indicador:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1.5rem rgba(30, 64, 91, .1); }
+.dg-indicador-icono { flex-shrink: 0; width: 44px; height: 44px; border-radius: .8rem; display: grid; place-items: center; font-size: 1.3rem; }
+.dg-indicador-icono.azul { background: rgba(12, 128, 201, .12); color: var(--dg-azul); }
+.dg-indicador-icono.menta { background: rgba(42, 176, 151, .14); color: var(--dg-menta-oscuro); }
+.dg-indicador-icono.marino { background: rgba(30, 64, 91, .1); color: var(--dg-marino); }
+.dg-indicador-icono.turquesa { background: rgba(75, 245, 219, .22); color: #128a8a; }
+.dg-indicador-titulo { font-size: .8rem; color: #4a6478; margin: 0; }
+.dg-indicador-valor { font-size: 1.6rem; font-weight: 700; line-height: 1.2; margin: .1rem 0; color: var(--dg-marino); }
+.dg-indicador-nota { font-size: .72rem; color: #7b8fa0; margin: 0; }
+@media (max-width: 575.98px) { .dg-indicador { flex-direction: column; gap: .5rem; padding: .9rem; } .dg-indicador-valor { font-size: 1.35rem; } }
+
+.dg-panel-cabecera { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid #eef4f5; }
+.dg-vacio { text-align: center; padding: 2.5rem 1.5rem; }
+.dg-vacio > .bi { font-size: 2.4rem; color: var(--dg-menta); display: block; margin-bottom: .5rem; }
+.dg-vacio .dg-pronto { margin-left: 0; }
+
+.dg-pagina > * { animation: dg-aparecer .4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .dg-pagina > *, .dg-indicador { animation: none; transition: none; } }

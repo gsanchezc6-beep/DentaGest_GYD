@@ -1,5 +1,103 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
+{% block titulo %}Inicio · DentaGest{% endblock %}
 {% block contenido %}
-<h1 class="h4">Bienvenida, {{ user.first_name|default:user.get_username }}</h1>
-<p class="text-muted">Aquí irán las citas de hoy y los recordatorios de mañana (P-02).</p>
+<div class="dg-saludo d-flex flex-wrap align-items-end gap-3 mb-4">
+  <div class="me-auto">
+    <p class="dg-fecha mb-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i><span>{{ hoy|date:"l j \d\e F"|capfirst }}</span> · <span id="dg-reloj"></span></p>
+    <h1 class="h3 fw-bold mb-0"><span id="dg-saludo">Hola</span>, {{ user.first_name|default:user.get_username }}</h1>
+  </div>
+  {% if rol == ODONTOLOGA %}
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" disabled title="Disponible con el módulo de agenda"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva cita</button>
+    <button class="btn btn-outline-primary" disabled title="Disponible con el módulo de pacientes"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if rol == ODONTOLOGA %}
+<section class="row g-3 mb-4" aria-label="Resumen del día">
+  <div class="col-6 col-xl-3">
+    <div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+      <div><p class="dg-indicador-titulo">Citas de hoy</p><p class="dg-indicador-valor">{{ citas_hoy|length }}</p><p class="dg-indicador-nota">Atendidas 0 · Pendientes 0</p></div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dg-indicador"><span class="dg-indicador-icono menta"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+      <div><p class="dg-indicador-titulo">Recordatorios de mañana</p><p class="dg-indicador-valor">{{ citas_manana|length }}</p><p class="dg-indicador-nota">Pendientes de enviar</p></div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dg-indicador"><span class="dg-indicador-icono marino"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+      <div><p class="dg-indicador-titulo">Ingresos de hoy</p><p class="dg-indicador-valor">$0,00</p><p class="dg-indicador-nota">Solo efectivo, antes de la atención</p></div></div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dg-indicador"><span class="dg-indicador-icono turquesa"><i class="bi bi-person-x" aria-hidden="true"></i></span>
+      <div><p class="dg-indicador-titulo">Inasistencias del mes</p><p class="dg-indicador-valor">0</p><p class="dg-indicador-nota">{{ hoy|date:"F Y"|capfirst }}</p></div></div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <section class="col-lg-7" aria-labelledby="titulo-hoy">
+    <div class="dg-panel h-100">
+      <div class="dg-panel-cabecera">
+        <h2 class="h6 mb-0" id="titulo-hoy">Citas de hoy</h2>
+        <span class="small text-muted">{{ hoy|date:"j/m/Y" }}</span>
+      </div>
+      <div class="dg-vacio">
+        <i class="bi bi-calendar2-heart" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">Aún no hay citas para hoy</p>
+        <p class="small text-muted mb-0">Cuando esté lista la agenda verás aquí cada cita con su hora, paciente, servicio, estado y pago.</p>
+        <span class="dg-pronto mt-2">Próximamente: Agenda</span>
+      </div>
+    </div>
+  </section>
+  <section class="col-lg-5" aria-labelledby="titulo-manana">
+    <div class="dg-panel h-100">
+      <div class="dg-panel-cabecera">
+        <h2 class="h6 mb-0" id="titulo-manana">Recordatorios de mañana</h2>
+        <span class="small text-muted">{{ manana|date:"l j"|capfirst }}</span>
+      </div>
+      <div class="dg-vacio">
+        <i class="bi bi-chat-heart" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">Sin recordatorios por enviar</p>
+        <p class="small text-muted mb-0">Cada cita de mañana tendrá un botón de WhatsApp con el mensaje listo, "Ver historial" y su estado enviado o pendiente.</p>
+        <span class="dg-pronto mt-2">Próximamente</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% elif rol == ADMINISTRADOR %}
+<section aria-labelledby="titulo-config">
+  <h2 class="h6 text-muted mb-3" id="titulo-config">Configuración del consultorio</h2>
+  <div class="row g-3">
+    {% for m in menu %}{% if m.seccion %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-{{ m.icono }}" aria-hidden="true"></i></span>
+        <div><p class="dg-indicador-titulo mb-1">{{ m.nombre }}</p><span class="dg-pronto">Próximamente</span></div></div>
+    </div>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+
+{% else %}
+<div class="alert alert-warning" role="alert">
+  <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+  Tu cuenta no tiene un rol asignado. Pide a la odontóloga o al administrador que te asigne uno.
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Saludo y reloj con la hora del equipo; se actualiza cada 30 s sin recargar.
+  (function () {
+    var saludo = document.getElementById("dg-saludo"), reloj = document.getElementById("dg-reloj");
+    function actualizar() {
+      var ahora = new Date(), h = ahora.getHours();
+      saludo.textContent = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+      reloj.textContent = ahora.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+    }
+    actualizar();
+    setInterval(actualizar, 30000);
+  })();
+</script>
 {% endblock %}

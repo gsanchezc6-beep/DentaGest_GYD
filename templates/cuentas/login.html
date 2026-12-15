@@ -1,5 +1,9 @@
 {% extends "cuentas/acceso_base.html" %}
+{% load static %}
 {% block titulo %}Iniciar sesión · DentaGest{% endblock %}
+{% block logo %}<img src="{% static 'img/logo-completo.png' %}" alt="DentaGest" class="logo dg-logo-completo mb-3" width="200" height="167">{% endblock %}
+{% block encabezado %}Iniciar sesión{% endblock %}
+{% block subtitulo %}Gestión del consultorio odontológico{% endblock %}
 {% block tarjeta %}
 {% if form.non_field_errors %}
 <div class="alert alert-danger" role="alert">{{ form.non_field_errors|first }}</div>

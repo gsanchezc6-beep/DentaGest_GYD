@@ -50,6 +50,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+DB_SCHEMA = os.environ.get("DB_SCHEMA", "dentagest")
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -58,6 +59,8 @@ DATABASES = {
         "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "localhost"),
         "PORT": os.environ.get("DB_PORT", "5432"),
+        # Todo vive en el esquema propio, no en public. cuentas/apps.py lo crea si falta (p. ej. en la base de pruebas).
+        "OPTIONS": {"options": f"-c search_path={DB_SCHEMA}"},
     }
 }
 

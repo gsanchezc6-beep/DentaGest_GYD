@@ -1,17 +1,33 @@
+import datetime
+
 from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
+from django.utils import timezone
+
+from .roles import ADMINISTRADOR, ODONTOLOGA, menu_para, rol_de
 
 VENTANA_SEGUNDOS = 3600
 
 
 @login_required
 def inicio(request):
-    # P-02 llegará en el incremento de recordatorios; por ahora solo confirma el acceso.
-    return render(request, "cuentas/inicio.html")
+    """P-02. Citas y cobros aún no existen: la vista muestra estados vacíos hasta esos incrementos."""
+    hoy = timezone.localdate()
+    contexto = {
+        "rol": rol_de(request.user),
+        "ODONTOLOGA": ODONTOLOGA,
+        "ADMINISTRADOR": ADMINISTRADOR,
+        "menu": menu_para(request.user),
+        "hoy": hoy,
+        "manana": hoy + datetime.timedelta(days=1),
+        "citas_hoy": [],
+        "citas_manana": [],
+    }
+    return render(request, "cuentas/inicio.html", contexto)
 
 
 def _supera_limite(clave, maximo):
