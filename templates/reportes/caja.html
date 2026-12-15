@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}Cierre de caja · DentaGest{% endblock %}
+{% block titulo %}Cierre de caja · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Reportes{% endblock %}
 {% block contenido %}
 {% include "reportes/_pestanas.html" with activa="caja" %}

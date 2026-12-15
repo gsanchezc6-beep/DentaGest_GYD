@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}Resumen anual · DentaGest{% endblock %}
+{% block titulo %}Resumen anual · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Reportes{% endblock %}
 {% block contenido %}
 {% include "reportes/_pestanas.html" with activa="anual" %}

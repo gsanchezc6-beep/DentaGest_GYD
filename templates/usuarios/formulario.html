@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %} · DentaGest{% endblock %}
+{% block titulo %}{% if usuario %}Editar usuario{% else %}Nuevo usuario{% endif %} · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Usuarios{% endblock %}
 {% block contenido %}
 <nav aria-label="Ruta" class="mb-2"><a href="{% url 'usuarios:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a usuarios</a></nav>

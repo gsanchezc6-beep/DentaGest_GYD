@@ -8,8 +8,8 @@
   <aside class="offcanvas-lg offcanvas-start dg-lateral" tabindex="-1" id="dg-menu" aria-labelledby="dg-menu-titulo">
     <div class="offcanvas-header dg-lateral-cabecera">
       <a href="{% url 'inicio' %}" class="d-flex align-items-center gap-2 text-decoration-none" id="dg-menu-titulo">
-        <img src="{% static 'img/logo-icono.png' %}" alt="" width="40" height="40">
-        <span class="dg-marca fs-5">Denta<span>Gest</span></span>
+        <img src="{% include "_marca_logo.html" %}" alt="" width="40" height="40" class="dg-logo-icono">
+        <span class="dg-marca fs-5">{% include "_marca_nombre.html" %}</span>
       </a>
       <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#dg-menu" aria-label="Cerrar menú"></button>
     </div>
@@ -51,7 +51,7 @@
       <button class="dg-hamburguesa" type="button" id="dg-plegar" aria-controls="dg-menu" aria-expanded="false" aria-label="Mostrar menú">
         <span></span><span></span><span></span>
       </button>
-      <h1 class="dg-superior-titulo">{% block modulo %}DentaGest{% endblock %}</h1>
+      <h1 class="dg-superior-titulo">{% block modulo %}{{ marca.nombre }}{% endblock %}</h1>
       <div class="ms-auto dropdown">
         <button class="btn dg-usuario dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="dg-avatar" aria-hidden="true">{{ user.first_name|default:user.get_username|first|upper }}</span>

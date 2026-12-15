@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}{% if paciente %}Editar paciente{% else %}Nuevo paciente{% endif %} · DentaGest{% endblock %}
+{% block titulo %}{% if paciente %}Editar paciente{% else %}Nuevo paciente{% endif %} · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Pacientes{% endblock %}
 {% block contenido %}
 <nav aria-label="Ruta" class="mb-2"><a href="{% url 'pacientes:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a pacientes</a></nav>

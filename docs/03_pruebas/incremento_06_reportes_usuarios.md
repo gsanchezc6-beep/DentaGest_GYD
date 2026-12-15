@@ -34,3 +34,16 @@ Inventario de los mensajes de validación (agenda, cobros, pacientes, servicios,
 - Sin cambios (ya eran claros): horario de atención del formulario de horarios, contraseña, consentimiento, monto mayor a cero.
 
 Ejecución: 319 pruebas pasan, cobertura 99 %; `makemigrations --check` sin cambios; SQL regenerado; permisos por rol iguales al barrido anterior; mensaje de cruce revisado en escritorio y en móvil (`cita_cruce_movil.jpg`) sin desplazamiento horizontal.
+## Configuración de la marca (2026-12-15, pedido del usuario)
+
+Sección «Configuración» solo para la administración: nombre de la aplicación, logo y paleta (Menta, Azul clínico, Lavanda, Coral, Grafito), sin colores libres.
+
+Ejecución: 345 pruebas pasan (26 nuevas), cobertura 99 %; `makemigrations --check` sin cambios; 0 migraciones pendientes; SQL regenerado (31 archivos); respaldo `backups/2026-12-15/dentagest_075233.sql`.
+Barrido en base desechable: el administrador cambió nombre, paleta Lavanda y logo; se revisaron inicio de sesión, agenda semanal, reportes y configuración en escritorio y móvil, sin desplazamiento horizontal ni errores de consola.
+Permisos (HTTP): odontóloga 403 en configuración; administrador y superusuario 200; sin rol 403; el logo es público (se ve en el inicio de sesión).
+Hallazgos corregidos: la casilla «Volver al logo original» iba pegada a su texto; el fondo del inicio de sesión seguía en menta con otra paleta.
+
+Capturas: `configuracion_marca.jpg`, `login_paleta_lavanda.jpg`, `agenda_paleta_lavanda.jpg`.
+### Vista previa de la paleta (2026-12-15, pedido del usuario)
+Al hacer clic en una paleta toda la pantalla toma esos colores; aparece «Vista previa: guarda para aplicarla» con un botón para volver a la actual. Nada se guarda hasta pulsar «Guardar configuración».
+348 pruebas pasan (3 nuevas). Revisado en el navegador: elegir Coral y salir sin guardar deja Menta; volver a la actual; elegir Lavanda y guardar la aplica; en móvil sin desplazamiento horizontal. Hallazgo corregido: el aviso con `hidden` se mostraba porque `.d-flex` de Bootstrap ganaba; ahora `[hidden]` siempre oculta. Captura: `vista_previa_paleta.jpg`.

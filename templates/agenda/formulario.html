@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}{% if cita %}Reprogramar cita{% else %}Nueva cita{% endif %} · DentaGest{% endblock %}
+{% block titulo %}{% if cita %}Reprogramar cita{% else %}Nueva cita{% endif %} · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Agenda{% endblock %}
 {% block contenido %}
 <nav aria-label="Ruta" class="mb-2"><a href="{% url 'agenda:dia' %}{% if form.fecha.value %}?fecha={{ form.fecha.value|date:'Y-m-d'|default:form.fecha.value }}{% endif %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a la agenda</a></nav>

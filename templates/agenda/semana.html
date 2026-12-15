@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}Agenda semanal · DentaGest{% endblock %}
+{% block titulo %}Agenda semanal · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Agenda{% endblock %}
 {% block contenido %}
 {% include "agenda/_cabecera.html" with vista="semana" fecha_ref=lunes etiqueta_anterior="Semana anterior" etiqueta_siguiente="Semana siguiente" %}

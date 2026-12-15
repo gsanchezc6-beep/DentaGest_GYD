@@ -10,8 +10,8 @@
       <div class="col-12 col-sm-9 col-md-6 col-lg-5 col-xl-4">
         <div class="card"><div class="card-body p-4 p-md-5">
           <div class="text-center mb-4">
-            {% block logo %}<img src="{% static 'img/logo-icono.png' %}" alt="Logo DentaGest" class="logo mb-2" width="88" height="88">{% endblock %}
-            <h1 class="h4 fw-bold mb-1">{% block encabezado %}DentaGest{% endblock %}</h1>
+            {% block logo %}<img src="{% include "_marca_logo.html" %}" alt="Logo {{ marca.nombre }}" class="logo dg-logo-icono mb-2" width="88" height="88">{% endblock %}
+            <h1 class="h4 fw-bold mb-1">{% block encabezado %}{{ marca.nombre }}{% endblock %}</h1>
             <p class="dg-subtitulo mb-0">{% block subtitulo %}Gestión del consultorio odontológico{% endblock %}</p>
           </div>
           {% block tarjeta %}{% endblock %}

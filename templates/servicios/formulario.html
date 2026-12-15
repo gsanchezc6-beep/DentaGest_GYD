@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}{% load l10n %}
-{% block titulo %}{% if servicio %}Editar servicio{% else %}Nuevo servicio{% endif %} · DentaGest{% endblock %}
+{% block titulo %}{% if servicio %}Editar servicio{% else %}Nuevo servicio{% endif %} · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Servicios{% endblock %}
 {% block contenido %}
 <nav aria-label="Ruta" class="mb-2"><a href="{% url 'servicios:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a servicios</a></nav>

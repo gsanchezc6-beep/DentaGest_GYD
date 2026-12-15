@@ -1,7 +1,7 @@
 {% extends "cuentas/acceso_base.html" %}
 {% load static %}
-{% block titulo %}Iniciar sesión · DentaGest{% endblock %}
-{% block logo %}<img src="{% static 'img/logo-completo.png' %}" alt="DentaGest" class="logo dg-logo-completo mb-3" width="200" height="167">{% endblock %}
+{% block titulo %}Iniciar sesión · {{ marca.nombre }}{% endblock %}
+{% block logo %}{% if marca.logo %}<img src="{% include "_marca_logo.html" %}" alt="Logo {{ marca.nombre }}" class="logo dg-logo-icono mb-2" width="88" height="88"><p class="h4 fw-bold dg-marca mb-3">{% include "_marca_nombre.html" %}</p>{% else %}<img src="{% static 'img/logo-completo.png' %}" alt="{{ marca.nombre }}" class="logo dg-logo-completo mb-3" width="200" height="167">{% endif %}{% endblock %}
 {% block encabezado %}Iniciar sesión{% endblock %}
 {% block subtitulo %}Gestión del consultorio odontológico{% endblock %}
 {% block tarjeta %}

@@ -17,6 +17,7 @@ MODULOS = [
     ("Servicios", "clipboard2-pulse", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, "servicios:lista", None),
     ("Horarios", "clock", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, "agenda:horario", None),
     ("Promociones", "tag", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Configuración", "sliders", "Configuración", set(), "configuracion:editar", "configuracion.cambiar_configuracion"),
     ("Bitácora", "journal-text", "Control", {ODONTOLOGA}, "bitacora:lista", "bitacora.ver_bitacora"),
 ]
 

@@ -1,0 +1,8 @@
+{% with c=marca.colores %}<style>
+  :root {
+    --dg-marino: {{ c.marino }}; --dg-azul: {{ c.azul }}; --dg-menta: {{ c.menta }}; --dg-menta-oscuro: {{ c.menta_oscuro }};
+    --dg-turquesa: {{ c.turquesa }}; --dg-menta-claro: {{ c.menta_claro }};
+    --dg-menta-rgb: {{ c.menta_rgb }}; --dg-azul-rgb: {{ c.azul_rgb }};
+    --bs-primary-rgb: {{ c.primario_rgb }}; --bs-link-color-rgb: {{ c.primario_rgb }}; --bs-link-hover-color-rgb: {{ c.azul_rgb }};
+  }
+</style>{% endwith %}

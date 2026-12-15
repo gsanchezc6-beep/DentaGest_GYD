@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% block titulo %}Agenda · DentaGest{% endblock %}
+{% block titulo %}Agenda · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Agenda{% endblock %}
 {% block contenido %}
 {% include "agenda/_cabecera.html" with vista="dia" fecha_ref=fecha etiqueta_anterior="Día anterior" etiqueta_siguiente="Día siguiente" %}

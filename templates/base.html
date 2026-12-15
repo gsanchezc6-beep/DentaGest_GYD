@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}DentaGest{% endblock %}</title>
+  <title>{% block titulo %}{{ marca.nombre }}{% endblock %}</title>
   {# shortcut: Bootstrap e iconos por CDN sin SRI; añadir integrity o servirlos desde static antes de desplegar #}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{% static 'css/dentagest.css' %}?v=11">
+  <link rel="stylesheet" href="{% static 'css/dentagest.css' %}?v=14">
+  {% include "_marca_estilo.html" %}
   <link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
   <link rel="icon" type="image/png" href="{% static 'img/favicon-32.png' %}" sizes="32x32">
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
-  <meta name="theme-color" content="#0a6aa8">
+  <meta name="theme-color" content="{{ marca.colores.azul }}">
 </head>
 <body>
   {% block principal %}<main class="container py-4">{% block contenido %}{% endblock %}</main>{% endblock %}

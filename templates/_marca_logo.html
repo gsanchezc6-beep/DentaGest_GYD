@@ -1,0 +1,1 @@
+{% load static %}{% if marca.logo %}{% url 'configuracion:logo' %}?v={{ marca.actualizado|date:"U" }}{% else %}{% static icono|default:'img/logo-icono.png' %}{% endif %}
