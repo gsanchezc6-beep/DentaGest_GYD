@@ -53,7 +53,7 @@ def test_historia_clinica_no_esta_en_el_menu(odontologa):
 def test_modulos_no_implementados_marcados_proximamente(odontologa):
     menu = {m["nombre"]: m for m in menu_para(odontologa)}
     assert menu["Inicio"]["url"] == reverse("inicio")
-    assert menu["Reportes"]["url"] is None  # módulo aún no implementado
+    assert menu["Promociones"]["url"] is None  # módulo aún no implementado
 
 
 # --- Pantalla de inicio ---

@@ -15,33 +15,26 @@
   <a class="btn btn-primary text-nowrap" href="{% url 'pacientes:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</a>
 </div>
 
-<div class="dg-panel">
-  {% if pagina.object_list %}
-  <div class="table-responsive">
-    <table class="table dg-tabla align-middle">
-      <thead><tr><th scope="col">Paciente</th><th scope="col">Teléfono</th><th scope="col">Edad</th><th scope="col" class="d-none d-lg-table-cell">Representante</th><th scope="col" class="d-none d-md-table-cell"><span class="visually-hidden">Acciones</span></th></tr></thead>
+<div class="dg-panel dg-grid">
+  {% if p.pagina.object_list %}
+  <div class="dg-grid-cuerpo">
+    <table class="table dg-tabla dg-tabla-tarjetas">
+      <colgroup><col><col style="width: 9rem"><col style="width: 9rem"><col style="width: 28%"><col style="width: 7.5rem"></colgroup>
+      <thead><tr><th scope="col">Paciente</th><th scope="col">Teléfono</th><th scope="col">Edad</th><th scope="col">Representante</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
       <tbody>
-        {% for p in pagina %}
+        {% for pac in p.pagina %}
         <tr>
-          <td class="fw-semibold"><a href="{% url 'pacientes:editar' p.pk %}" class="dg-enlace-fila">{{ p.nombres }}</a>{% if p.correo %}<br><span class="small text-muted fw-normal">{{ p.correo }}</span>{% endif %}</td>
-          <td class="text-nowrap">{{ p.telefono }}</td>
-          <td><span class="text-nowrap">{{ p.edad }} año{{ p.edad|pluralize }}</span>{% if p.es_menor %} <span class="dg-accion acceso_temporal">Menor</span>{% endif %}</td>
-          <td class="small d-none d-lg-table-cell">{% if p.representante_nombres %}{{ p.representante_nombres }} <span class="text-muted">({{ p.representante_parentesco }})</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
-          <td class="text-end d-none d-md-table-cell"><a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'pacientes:editar' p.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a></td>
+          <td data-label="Paciente" class="fw-semibold"><a href="{% url 'pacientes:editar' pac.pk %}" class="dg-enlace-fila">{{ pac.nombres }}</a>{% if pac.correo %}<span class="d-block small text-muted fw-normal">{{ pac.correo }}</span>{% endif %}</td>
+          <td data-label="Teléfono" class="text-nowrap">{{ pac.telefono }}</td>
+          <td data-label="Edad"><span class="text-nowrap">{{ pac.edad }} año{{ pac.edad|pluralize }}</span>{% if pac.es_menor %} <span class="dg-accion acceso_temporal">Menor</span>{% endif %}</td>
+          <td data-label="Representante" class="small">{% if pac.representante_nombres %}{{ pac.representante_nombres }} <span class="text-muted">({{ pac.representante_parentesco }})</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="text-end dg-celda-acciones"><a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'pacientes:editar' pac.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar<span class="visually-hidden"> {{ pac.nombres }}</span></a></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  {% if pagina.has_other_pages %}
-  <nav class="d-flex justify-content-between align-items-center p-3 border-top" aria-label="Páginas">
-    <span class="small text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} pacientes</span>
-    <div class="btn-group">
-      {% if pagina.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?q={{ q|urlencode }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
-      {% if pagina.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?q={{ q|urlencode }}&pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
-    </div>
-  </nav>
-  {% endif %}
+  {% include "_paginacion.html" %}
   {% else %}
   <div class="dg-vacio">
     <i class="bi bi-people" aria-hidden="true"></i>

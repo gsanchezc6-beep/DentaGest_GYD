@@ -25,6 +25,8 @@ INSTALLED_APPS = [
     "apps.servicios",
     "apps.agenda",
     "apps.cobros",
+    "apps.reportes",
+    "apps.usuarios",
 ]
 
 MIDDLEWARE = [

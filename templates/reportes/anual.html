@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% block titulo %}Resumen anual · DentaGest{% endblock %}
+{% block modulo %}Reportes{% endblock %}
+{% block contenido %}
+{% include "reportes/_pestanas.html" with activa="anual" %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 dg-no-imprimir">
+  <div class="btn-group" role="group" aria-label="Navegar por año">
+    <a class="btn btn-outline-secondary" href="?anio={{ anio|add:-1 }}" aria-label="Año anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <span class="btn btn-outline-secondary disabled fw-bold">{{ anio }}</span>
+    <a class="btn btn-outline-secondary" href="?anio={{ anio|add:1 }}" aria-label="Año siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+  </div>
+  <button type="button" class="btn btn-primary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir</button>
+</div>
+
+<section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-ingresos">
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+    <h2 class="h5 fw-bold mb-0" id="t-ingresos">Ingresos por mes</h2>
+    <p class="mb-0">Total {{ anio }}: <span class="fw-bold fs-5">${{ total_anio|floatformat:2 }}</span></p>
+  </div>
+  <div class="dg-barras" role="img" aria-label="Gráfico de ingresos por mes; los valores están en la tabla siguiente">
+    {% for m in ingresos %}<div class="dg-barra"><span class="dg-barra-valor">{% if m.total %}${{ m.total|floatformat:0 }}{% endif %}</span><span class="dg-barra-relleno" style="height: {{ m.alto }}%"></span><span class="dg-barra-mes">{{ m.nombre|slice:":3" }}</span></div>{% endfor %}
+  </div>
+  <div class="dg-grid mt-3 border rounded-3">
+    <div class="dg-grid-cuerpo">
+      <table class="table dg-tabla">
+        <thead><tr><th scope="col">Mes</th><th scope="col" class="text-end">Cobros</th><th scope="col" class="text-end">Ingresos</th></tr></thead>
+        <tbody>{% for m in ingresos %}<tr><td>{{ m.nombre }}</td><td class="text-end">{{ m.cobros }}</td><td class="text-end">${{ m.total|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <section class="col-lg-6" aria-labelledby="t-inasistencias">
+    <div class="dg-panel dg-grid h-100">
+      <div class="dg-panel-cabecera"><h2 class="h6 mb-0" id="t-inasistencias">Inasistencias</h2><span class="small text-muted">Total {{ anio }}: <span class="fw-bold">{{ total_inasistencias }}</span></span></div>
+      <table class="table dg-tabla">
+        <thead><tr><th scope="col">Mes</th><th scope="col" class="text-end">Inasistencias</th><th scope="col" class="text-end">Atendidas</th><th scope="col" class="text-end">% no asistió</th></tr></thead>
+        <tbody>{% for m in inasistencias %}<tr><td>{{ m.nombre }}</td><td class="text-end">{{ m.inasistencias }}</td><td class="text-end">{{ m.atendidas }}</td><td class="text-end">{% if m.porcentaje is None %}<span class="text-muted">—</span>{% else %}{{ m.porcentaje }} %{% endif %}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p class="small text-muted px-3 py-2 mb-0 border-top">El porcentaje cuenta solo las citas que debían ocurrir (atendidas e inasistencias), no las canceladas.</p>
+    </div>
+  </section>
+  <section class="col-lg-6" aria-labelledby="t-servicios">
+    <div class="dg-panel h-100 p-3 p-md-4">
+      <h2 class="h6 fw-bold mb-3" id="t-servicios">Servicios más solicitados</h2>
+      {% if servicios %}
+      <ol class="list-unstyled mb-0 d-grid gap-2">
+        {% for s in servicios %}
+        <li><div class="d-flex justify-content-between small"><span>{{ forloop.counter }}. {{ s.servicio }}</span><span class="fw-semibold">{{ s.citas }} cita{{ s.citas|pluralize }}</span></div>
+          <div class="dg-progreso" aria-hidden="true"><span style="width: {{ s.ancho }}%"></span></div></li>
+        {% endfor %}
+      </ol>
+      <p class="small text-muted mt-3 mb-0">Citas agendadas en {{ anio }}, sin contar las canceladas.</p>
+      {% else %}<p class="small text-muted mb-0">No hay citas en {{ anio }}.</p>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

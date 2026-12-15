@@ -251,3 +251,56 @@ body { background: var(--dg-menta-claro); }
 .dg-buscador-lista [role=option].elegida { font-weight: 600; color: var(--dg-menta-oscuro); }
 .dg-buscador-nada { padding: .5rem .7rem; color: #5b7183; font-size: .875rem; }
 .dg-total { color: var(--dg-marino); } .dg-resumen { position: sticky; top: 1rem; }
+
+/* Espaciado entre ícono y texto, y entre casilla y etiqueta, en todo el sistema */
+.bi.me-1 { margin-right: .45em !important; }
+label > .bi:first-child, .form-label > .bi:first-child { margin-right: .4em; }
+.form-check { padding-left: 1.85em; }
+.form-check .form-check-input { margin-left: -1.85em; }
+.form-check-label { padding-left: .15em; }
+.form-switch { padding-left: 2.6em; }
+.form-switch .form-check-input { margin-left: -2.6em; }
+
+/* La lista con búsqueda abierta queda encima de las tarjetas siguientes (cada bloque de .dg-pagina se anima y apila aparte) */
+.dg-pagina > *:has(.dg-buscador-lista:not([hidden])), .dg-panel:has(.dg-buscador-lista:not([hidden])) { position: relative; z-index: 30; }
+
+/* Tablas tipo «gridview»: tarjeta con esquinas, encabezado fijo, filas alternadas, columnas alineadas y pie con contador */
+.dg-grid { overflow: hidden; }
+.dg-grid-cuerpo { max-height: min(70vh, 46rem); overflow: auto; }
+.dg-grid .dg-tabla { table-layout: fixed; width: 100%; }
+.dg-grid .dg-tabla th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 #e3edf0; padding: .8rem 1rem; }
+.dg-grid .dg-tabla td { vertical-align: middle; padding: .75rem 1rem; overflow-wrap: anywhere; border-color: #eef4f5; }
+.dg-grid .dg-tabla tbody tr:nth-child(even) td { background: #fafcfd; }
+.dg-grid .dg-tabla tbody tr:hover td { background: rgba(42, 176, 151, .07); }
+.dg-grid .dg-tabla tbody tr:last-child td { border-bottom: 0; }
+.dg-grid-pie { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; padding: .75rem 1rem; border-top: 1px solid #eef4f5; background: #f6fafb; }
+.pagination { --bs-pagination-color: var(--dg-azul); --bs-pagination-active-bg: var(--dg-menta-oscuro); --bs-pagination-active-border-color: var(--dg-menta-oscuro); --bs-pagination-border-radius: .5rem; }
+
+/* En el teléfono cada fila es una tarjeta con la etiqueta de cada dato: nada se sale de la pantalla */
+@media (max-width: 767.98px) {
+  .dg-grid-cuerpo { max-height: none; }
+  .dg-tabla-tarjetas, .dg-tabla-tarjetas tbody, .dg-tabla-tarjetas tr, .dg-tabla-tarjetas td { display: block; width: 100%; }
+  .dg-tabla-tarjetas colgroup, .dg-tabla-tarjetas thead { display: none; }
+  .dg-tabla-tarjetas tr { padding: .75rem 1rem; border-bottom: 1px solid #eef4f5; }
+  .dg-grid .dg-tabla-tarjetas tbody tr td { background: transparent; border: 0; padding: .2rem 0; }
+  .dg-tabla-tarjetas td[data-label] { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; align-items: baseline; }
+  .dg-tabla-tarjetas td[data-label]::before { content: attr(data-label); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #5b7183; }
+  .dg-tabla-tarjetas td.dg-celda-acciones { text-align: left !important; padding-top: .5rem; white-space: normal; display: flex; flex-wrap: wrap; gap: .4rem; }
+}
+
+/* Reportes: barras de ingresos y de servicios sin librerías */
+.dg-barras { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .4rem; height: 13rem; align-items: end; }
+.dg-barra { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.dg-barra-relleno { width: 100%; max-width: 2.6rem; min-height: 2px; border-radius: .4rem .4rem 0 0; background: linear-gradient(180deg, var(--dg-menta), var(--dg-azul)); }
+.dg-barra-valor { font-size: .68rem; color: #4a6478; white-space: nowrap; margin-bottom: .2rem; }
+.dg-barra-mes { font-size: .72rem; font-weight: 600; color: #4a6478; margin-top: .3rem; }
+@media (max-width: 575.98px) { .dg-barra-valor { display: none; } }
+.dg-progreso { height: .5rem; background: #eef4f5; border-radius: 1rem; overflow: hidden; margin-top: .2rem; }
+.dg-progreso span { display: block; height: 100%; background: var(--dg-menta-oscuro); border-radius: 1rem; }
+@media print {
+  .dg-lateral, .dg-superior, .dg-no-imprimir, .alert { display: none !important; }
+  body, .dg-app, main { background: #fff !important; }
+  .dg-panel, .dg-indicador { box-shadow: none; break-inside: avoid; }
+  .dg-grid-cuerpo { max-height: none; overflow: visible; }
+}
+@media (max-width: 767.98px) { .dg-tabla-tarjetas td[data-label] > * { grid-column: 2; } }

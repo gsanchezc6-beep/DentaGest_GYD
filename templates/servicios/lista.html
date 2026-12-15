@@ -10,19 +10,20 @@
   <a class="btn btn-primary" href="{% url 'servicios:nuevo' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nuevo servicio</a>
 </div>
 
-<div class="dg-panel">
-  {% if servicios %}
-  <div class="table-responsive">
-    <table class="table dg-tabla align-middle">
-      <thead><tr><th scope="col">Servicio</th><th scope="col">Precio</th><th scope="col" class="d-none d-md-table-cell">Duración</th><th scope="col" class="d-none d-md-table-cell">Descuento 5 %</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+<div class="dg-panel dg-grid">
+  {% if p.pagina.object_list %}
+  <div class="dg-grid-cuerpo">
+    <table class="table dg-tabla dg-tabla-tarjetas">
+      <colgroup><col><col style="width: 11rem"><col style="width: 8rem"><col style="width: 10rem"><col style="width: 15rem"></colgroup>
+      <thead><tr><th scope="col">Servicio</th><th scope="col">Precio</th><th scope="col">Duración</th><th scope="col">Descuento 5 %</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
       <tbody>
-        {% for s in servicios %}
+        {% for s in p.pagina %}
         <tr>
-          <td class="fw-semibold"><a class="dg-enlace-fila" href="{% url 'servicios:editar' s.pk %}">{{ s.nombre }}</a></td>
-          <td class="text-nowrap">{% if s.tipo_precio == "valoracion" %}<span class="text-muted">Por valoración</span>{% elif s.tipo_precio == "desde" %}desde ${{ s.precio|floatformat:2 }}{% else %}${{ s.precio|floatformat:2 }}{% endif %}</td>
-          <td class="d-none d-md-table-cell text-nowrap">{{ s.duracion_minutos }} min</td>
-          <td class="d-none d-md-table-cell">{% if s.elegible_descuento %}<span class="dg-accion crear">Elegible</span>{% else %}<span class="text-muted small">No</span>{% endif %}</td>
-          <td class="text-end text-nowrap">
+          <td data-label="Servicio" class="fw-semibold"><a class="dg-enlace-fila" href="{% url 'servicios:editar' s.pk %}">{{ s.nombre }}</a></td>
+          <td data-label="Precio" class="text-nowrap">{% if s.tipo_precio == "valoracion" %}<span class="text-muted">Por valoración</span>{% elif s.tipo_precio == "desde" %}desde ${{ s.precio|floatformat:2 }}{% else %}${{ s.precio|floatformat:2 }}{% endif %}</td>
+          <td data-label="Duración" class="text-nowrap">{{ s.duracion_minutos }} min</td>
+          <td data-label="Descuento 5 %">{% if s.elegible_descuento %}<span class="dg-accion crear">Elegible</span>{% else %}<span class="text-muted small">No</span>{% endif %}</td>
+          <td class="text-end text-nowrap dg-celda-acciones">
             <a class="btn btn-sm btn-outline-primary" href="{% url 'servicios:editar' s.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i><span>Editar</span><span class="visually-hidden"> {{ s.nombre }}</span></a>
             <form method="post" action="{% url 'servicios:estado' s.pk %}" class="d-inline">{% csrf_token %}
               <button class="btn btn-sm btn-outline-secondary text-nowrap">{% if s.activo %}<i class="bi bi-pause-circle me-1" aria-hidden="true"></i>Desactivar{% else %}<i class="bi bi-play-circle me-1" aria-hidden="true"></i>Reactivar{% endif %}<span class="visually-hidden"> {{ s.nombre }}</span></button>
@@ -33,6 +34,7 @@
       </tbody>
     </table>
   </div>
+  {% include "_paginacion.html" %}
   {% else %}
   <div class="dg-vacio">
     <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>

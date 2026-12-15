@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+{% block titulo %}Usuarios · DentaGest{% endblock %}
+{% block modulo %}Usuarios{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <form method="get" class="d-flex gap-2 flex-grow-1" role="search" style="max-width: 32rem">
+    <label class="visually-hidden" for="q">Buscar usuario</label>
+    <input type="search" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por usuario, nombre o correo">
+    {% if q %}<a class="btn btn-outline-secondary" href="{% url 'usuarios:lista' %}" aria-label="Quitar búsqueda"><i class="bi bi-x-lg" aria-hidden="true"></i></a>{% endif %}
+    <button class="btn btn-outline-primary">Buscar</button>
+  </form>
+  <a class="btn btn-primary ms-auto" href="{% url 'usuarios:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo usuario</a>
+</div>
+
+<div class="dg-panel dg-grid">
+  {% if p.pagina.object_list %}
+  <div class="dg-grid-cuerpo">
+    <table class="table dg-tabla dg-tabla-tarjetas">
+      <colgroup><col><col style="width: 22%"><col style="width: 10rem"><col style="width: 8rem"><col style="width: 9rem"><col style="width: 7.5rem"></colgroup>
+      <thead><tr><th scope="col">Usuario</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Último acceso</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        {% for u in p.pagina %}
+        <tr>
+          <td data-label="Usuario"><span class="fw-semibold">{{ u.username }}</span>{% if u.get_full_name %}<span class="d-block small text-muted">{{ u.get_full_name }}</span>{% endif %}</td>
+          <td data-label="Correo" class="small">{{ u.email|default:"—" }}</td>
+          <td data-label="Rol">{% if u.rol %}<span class="dg-accion {% if u.rol == 'Odontóloga' %}crear{% else %}modificar{% endif %}">{{ u.rol }}</span>{% else %}<span class="text-muted small">Sin rol</span>{% endif %}{% if u.is_superuser %} <span class="dg-accion acceso_temporal">Superusuario</span>{% endif %}</td>
+          <td data-label="Estado">{% if u.is_active %}Activa{% else %}<span class="text-muted">Desactivada</span>{% endif %}</td>
+          <td data-label="Último acceso" class="small">{{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+          <td class="text-end dg-celda-acciones">{% if u.editable %}<a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'usuarios:editar' u.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar<span class="visually-hidden"> {{ u.username }}</span></a>{% else %}<span class="small text-muted" title="Solo la odontóloga o un superusuario modifican esta cuenta"><i class="bi bi-lock me-1" aria-hidden="true"></i>Protegida</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "_paginacion.html" %}
+  {% else %}
+  <div class="dg-vacio"><i class="bi bi-person-gear" aria-hidden="true"></i><p class="fw-semibold mb-1">No hay usuarios que coincidan con «{{ q }}»</p></div>
+  {% endif %}
+</div>
+<p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Las cuentas no se borran: se desactivan. El rol Odontóloga y el permiso de ver la bitácora solo los concede la odontóloga.</p>
+{% endblock %}

@@ -2,9 +2,9 @@ import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.shortcuts import render
 
+from apps.cuentas.paginacion import paginar
 from apps.cuentas.views import contexto_app
 
 from .models import RegistroBitacora
@@ -34,10 +34,7 @@ def lista(request):
         registros = registros.filter(fecha__date__gte=desde)
     if hasta:
         registros = registros.filter(fecha__date__lte=hasta)
-    pagina = Paginator(registros, 25).get_page(request.GET.get("pagina"))
     modulos = RegistroBitacora.objects.order_by("modulo").values_list("modulo", flat=True).distinct()
-    consulta = request.GET.copy()
-    consulta.pop("pagina", None)
     return render(request, "bitacora/lista.html", {
-        **contexto_app(request), "pagina": pagina, "filtros": filtros, "modulos": modulos, "consulta": consulta.urlencode(),
+        **contexto_app(request), "p": paginar(request, registros, 25, ("registro", "registros")), "filtros": filtros, "modulos": modulos,
     })

@@ -180,3 +180,30 @@ def test_admin_sin_modelos_clinicos():
     # RF-01 / LOPDP: el admin (incluido el superusuario) no expone pacientes, citas, cobros ni historia clínica.
     prohibidas = {"pacientes", "clinica", "agenda", "cobros"}
     assert not {m._meta.app_label for m in admin.site._registry} & prohibidas
+
+
+# --- Tabla tipo «gridview»: contador, páginas numeradas y tarjetas en móvil (pedido del usuario, 2026-12-15) ---
+
+def test_paginacion_con_contador_y_paginas_numeradas(client, odontologa):
+    for i in range(60):
+        registrar(odontologa, "Pacientes", RegistroBitacora.CREAR, f"Paciente {i}")
+    client.force_login(odontologa)
+    html = client.get(reverse("bitacora:lista"), {"modulo": "Pacientes"}).content.decode()
+    assert "Mostrando 1–25 de 60 registros" in html
+    assert "modulo=Pacientes&amp;pagina=3" in html  # conserva el filtro y llega a la última página
+    html = client.get(reverse("bitacora:lista"), {"modulo": "Pacientes", "pagina": "3"}).content.decode()
+    assert "Mostrando 51–60 de 60 registros" in html and 'aria-current="page"' in html
+
+
+def test_pagina_fuera_de_rango_muestra_la_ultima(client, odontologa):
+    for i in range(30):
+        registrar(odontologa, "Pacientes", RegistroBitacora.CREAR, f"Paciente {i}")
+    client.force_login(odontologa)
+    assert "Mostrando 26–30 de 30 registros" in client.get(reverse("bitacora:lista"), {"modulo": "Pacientes", "pagina": "999"}).content.decode()
+
+
+def test_tabla_con_estilo_de_grilla_y_etiquetas_para_movil(client, odontologa, registro):
+    client.force_login(odontologa)
+    html = client.get(reverse("bitacora:lista"), {"modulo": "Pacientes"}).content.decode()  # sin el registro del rol asignado
+    assert "dg-grid" in html and 'data-label="Fecha y hora"' in html and 'data-label="Objeto y detalle"' in html
+    assert "Mostrando 1–1 de 1 registro" in html

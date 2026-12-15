@@ -1,0 +1,19 @@
+{# Pie de las tablas: contador siempre visible y páginas numeradas cuando hay más de una. Espera «p» de cuentas.paginacion.paginar. #}
+<nav class="dg-grid-pie" aria-label="Páginas">
+  <span class="small text-muted">Mostrando {{ p.pagina.start_index }}–{{ p.pagina.end_index }} de {{ p.pagina.paginator.count }} {{ p.nombre }}</span>
+  {% if p.pagina.has_other_pages %}
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item{% if not p.pagina.has_previous %} disabled{% endif %}">
+      {% if p.pagina.has_previous %}<a class="page-link" href="?{{ p.consulta }}pagina={{ p.pagina.previous_page_number }}" aria-label="Página anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% else %}<span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i></span>{% endif %}
+    </li>
+    {% for n in p.rango %}
+      {% if n == p.pagina.paginator.ELLIPSIS %}<li class="page-item disabled"><span class="page-link">…</span></li>
+      {% elif n == p.pagina.number %}<li class="page-item active"><span class="page-link" aria-current="page">{{ n }}</span></li>
+      {% else %}<li class="page-item"><a class="page-link" href="?{{ p.consulta }}pagina={{ n }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+    <li class="page-item{% if not p.pagina.has_next %} disabled{% endif %}">
+      {% if p.pagina.has_next %}<a class="page-link" href="?{{ p.consulta }}pagina={{ p.pagina.next_page_number }}" aria-label="Página siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>{% endif %}
+    </li>
+  </ul>
+  {% endif %}
+</nav>

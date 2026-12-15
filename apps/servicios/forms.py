@@ -9,7 +9,7 @@ class ServicioForm(forms.ModelForm):
         model = Servicio
         fields = ["nombre", "tipo_precio", "precio", "duracion_minutos", "elegible_descuento"]
         widgets = {
-            "tipo_precio": forms.RadioSelect,
+            "tipo_precio": forms.RadioSelect(attrs={"class": "form-check-input"}),
             "precio": forms.NumberInput(attrs={"step": "0.01", "min": "0.01", "inputmode": "decimal"}),
             "duracion_minutos": forms.NumberInput(attrs={"min": "5", "max": "480", "step": "5"}),
         }

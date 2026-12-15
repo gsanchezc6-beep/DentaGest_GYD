@@ -238,3 +238,12 @@ def test_al_editar_el_precio_se_muestra_con_punto_decimal(cliente):
     blanqueamiento = Servicio.objects.get(nombre="Blanqueamiento")
     html = cliente.get(reverse("servicios:editar", args=[blanqueamiento.pk])).content.decode()
     assert 'name="precio" id="id_precio" value="80.00"' in html
+
+def test_lista_de_servicios_en_grilla_con_contador(cliente):
+    html = cliente.get(reverse("servicios:lista")).content.decode()
+    assert "dg-grid" in html and 'data-label="Precio"' in html and "Mostrando 1–15 de 15 servicios" in html
+
+
+def test_radios_del_tipo_de_precio_con_estilo_del_sistema(cliente):
+    html = cliente.get(reverse("servicios:nuevo")).content.decode()
+    assert html.count('class="form-check-input"') >= 3  # sin la clase quedan pegados a su etiqueta

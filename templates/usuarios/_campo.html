@@ -1,0 +1,6 @@
+<div class="{{ col }}">
+  <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}{% if campo.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+  <div class="{% if campo.errors %}dg-invalido{% endif %}">{{ campo }}</div>
+  {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+</div>

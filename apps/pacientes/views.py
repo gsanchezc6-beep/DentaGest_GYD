@@ -1,10 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
+from apps.cuentas.paginacion import paginar
 from apps.cuentas.views import contexto_app
 
 from . import services
@@ -29,8 +29,7 @@ def lista(request):
         if digitos.isdigit():
             filtro |= Q(telefono__startswith=digitos)
         pacientes = pacientes.filter(filtro)
-    pagina = Paginator(pacientes, 20).get_page(request.GET.get("pagina"))
-    return render(request, "pacientes/lista.html", {**contexto_app(request), "pagina": pagina, "q": q})
+    return render(request, "pacientes/lista.html", {**contexto_app(request), "p": paginar(request, pacientes, 20, ("paciente", "pacientes")), "q": q})
 
 
 @login_required

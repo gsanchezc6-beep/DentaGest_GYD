@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% block titulo %}Cierre de caja · DentaGest{% endblock %}
+{% block modulo %}Reportes{% endblock %}
+{% block contenido %}
+{% include "reportes/_pestanas.html" with activa="caja" %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 dg-no-imprimir">
+  <div class="btn-group" role="group" aria-label="Navegar por día">
+    <a class="btn btn-outline-secondary" href="?fecha={{ anterior|date:'Y-m-d' }}" aria-label="Día anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <a class="btn btn-outline-secondary" href="?">Hoy</a>
+    <a class="btn btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}" aria-label="Día siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+  </div>
+  <form method="get" class="d-flex gap-2"><label class="visually-hidden" for="f-fecha">Fecha</label><input type="date" id="f-fecha" name="fecha" class="form-control" value="{{ fecha|date:'Y-m-d' }}"><button class="btn btn-outline-primary">Ver</button></form>
+  <button type="button" class="btn btn-primary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir</button>
+</div>
+<h2 class="h4 fw-bold mb-3">Cierre de caja del {{ fecha|date:"l j \d\e F \d\e Y" }}</h2>
+
+<section class="row g-3 mb-3" aria-label="Totales del día">
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono marino"><i class="bi bi-cash-stack" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Total en efectivo</p><p class="dg-indicador-valor">${{ caja.total|floatformat:2 }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-receipt" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Cobros</p><p class="dg-indicador-valor">{{ caja.cantidad }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono turquesa"><i class="bi bi-calculator" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Subtotal</p><p class="dg-indicador-valor">${{ caja.subtotal|floatformat:2 }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono menta"><i class="bi bi-percent" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Descuentos 5 %</p><p class="dg-indicador-valor">${{ caja.descuentos|floatformat:2 }}</p></div></div></div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="dg-panel dg-grid">
+      <div class="dg-panel-cabecera"><h3 class="h6 mb-0">Detalle de cobros</h3></div>
+      {% if caja.cobros %}
+      <div class="dg-grid-cuerpo">
+        <table class="table dg-tabla dg-tabla-tarjetas">
+          <colgroup><col style="width: 5rem"><col><col style="width: 7rem"><col style="width: 7rem"></colgroup>
+          <thead><tr><th scope="col">Hora</th><th scope="col">Paciente y servicios</th><th scope="col" class="text-end">Descuento</th><th scope="col" class="text-end">Total</th></tr></thead>
+          <tbody>
+            {% for c in caja.cobros %}
+            <tr>
+              <td data-label="Hora">{{ c.fecha|time:"H:i" }}</td>
+              <td data-label="Paciente"><span class="fw-semibold">{{ c.paciente.nombres }}</span><span class="d-block small text-muted">{% for l in c.lineas.all %}{{ l.servicio.nombre }}{% if l.cantidad > 1 %} ×{{ l.cantidad }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
+              <td data-label="Descuento" class="text-end">{% if c.descuento %}${{ c.descuento|floatformat:2 }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+              <td data-label="Total" class="text-end fw-semibold">${{ c.total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dg-vacio"><i class="bi bi-cash-coin" aria-hidden="true"></i><p class="fw-semibold mb-1">No hubo cobros este día</p><p class="small text-muted mb-0">El total de caja es $0,00.</p></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="dg-panel dg-grid">
+      <div class="dg-panel-cabecera"><h3 class="h6 mb-0">Por servicio</h3></div>
+      {% if caja.por_servicio %}
+      <table class="table dg-tabla">
+        <colgroup><col><col style="width: 5.5rem"><col style="width: 7rem"></colgroup>
+        <thead><tr><th scope="col">Servicio</th><th scope="col" class="text-end">Cant.</th><th scope="col" class="text-end">Importe</th></tr></thead>
+        <tbody>{% for f in caja.por_servicio %}<tr><td>{{ f.servicio }}</td><td class="text-end">{{ f.cantidad }}</td><td class="text-end">${{ f.importe|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p class="small text-muted px-3 py-2 mb-0 border-top">Importes antes del descuento. El sistema no emite facturas.</p>
+      {% else %}<p class="small text-muted p-3 mb-0">Sin servicios cobrados.</p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from apps.cuentas.paginacion import paginar
 from apps.cuentas.views import contexto_app
 
 from . import services
@@ -23,7 +24,7 @@ def lista(request):
     inactivos = request.GET.get("estado") == "inactivos"
     servicios = Servicio.objects.filter(activo=not inactivos)
     return render(request, "servicios/lista.html", {
-        **contexto_app(request), "servicios": servicios, "inactivos": inactivos,
+        **contexto_app(request), "p": paginar(request, servicios, 25, ("servicio", "servicios")), "inactivos": inactivos,
         "total_inactivos": Servicio.objects.filter(activo=False).count(),
     })
 

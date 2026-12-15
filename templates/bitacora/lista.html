@@ -8,7 +8,8 @@
   </div>
 </div>
 
-<form method="get" class="dg-panel p-3 mb-3 row g-2 align-items-end" role="search" aria-label="Filtrar bitácora">
+<form method="get" class="dg-panel p-3 mb-3" role="search" aria-label="Filtrar bitácora">
+  <div class="row g-2 align-items-end">
   <div class="col-12 col-sm-6 col-xl-3">
     <label for="f-modulo" class="form-label small mb-1">Módulo</label>
     <select id="f-modulo" name="modulo" class="form-select">
@@ -32,35 +33,29 @@
     <button class="btn btn-primary flex-fill text-nowrap"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filtrar</button>
     <a class="btn btn-outline-secondary" href="{% url 'bitacora:lista' %}" title="Quitar filtros" aria-label="Quitar filtros"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
   </div>
+  </div>
 </form>
 
-<div class="dg-panel">
-  {% if pagina.object_list %}
-  <div class="table-responsive">
-    <table class="table dg-tabla">
+<div class="dg-panel dg-grid">
+  {% if p.pagina.object_list %}
+  <div class="dg-grid-cuerpo">
+    <table class="table dg-tabla dg-tabla-tarjetas">
+      <colgroup><col style="width: 9.5rem"><col style="width: 11%"><col style="width: 13%"><col style="width: 9rem"><col></colgroup>
       <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Usuario</th><th scope="col">Módulo</th><th scope="col">Acción</th><th scope="col">Objeto y detalle</th></tr></thead>
       <tbody>
-        {% for r in pagina %}
+        {% for r in p.pagina %}
         <tr>
-          <td class="text-nowrap small">{{ r.fecha|date:"d/m/Y H:i" }}</td>
-          <td>{{ r.usuario_nombre }}</td>
-          <td>{{ r.modulo }}</td>
-          <td><span class="dg-accion {{ r.accion }}">{{ r.get_accion_display }}</span></td>
-          <td><span class="fw-semibold">{{ r.objeto }}</span>{% if r.detalle %}<br><span class="small text-muted">{{ r.detalle }}</span>{% endif %}</td>
+          <td data-label="Fecha y hora" class="text-nowrap">{{ r.fecha|date:"d/m/Y H:i" }}</td>
+          <td data-label="Usuario">{{ r.usuario_nombre }}</td>
+          <td data-label="Módulo">{{ r.modulo }}</td>
+          <td data-label="Acción"><span class="dg-accion {{ r.accion }}">{{ r.get_accion_display }}</span></td>
+          <td data-label="Objeto y detalle"><span class="fw-semibold">{{ r.objeto }}</span>{% if r.detalle %}<span class="d-block small text-muted">{{ r.detalle }}</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  {% if pagina.has_other_pages %}
-  <nav class="d-flex justify-content-between align-items-center p-3 border-top" aria-label="Páginas">
-    <span class="small text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} registros</span>
-    <div class="btn-group">
-      {% if pagina.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?{{ consulta }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
-      {% if pagina.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?{{ consulta }}&pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
-    </div>
-  </nav>
-  {% endif %}
+  {% include "_paginacion.html" %}
   {% else %}
   <div class="dg-vacio">
     <i class="bi bi-journal-check" aria-hidden="true"></i>

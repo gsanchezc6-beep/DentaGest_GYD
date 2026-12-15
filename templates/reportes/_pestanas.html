@@ -1,0 +1,4 @@
+<nav class="btn-group mb-3 dg-no-imprimir" aria-label="Reportes">
+  <a class="btn btn-outline-secondary{% if activa == 'caja' %} active" aria-current="page{% endif %}" href="{% url 'reportes:caja' %}"><i class="bi bi-cash-stack me-1" aria-hidden="true"></i>Cierre de caja</a>
+  <a class="btn btn-outline-secondary{% if activa == 'anual' %} active" aria-current="page{% endif %}" href="{% url 'reportes:anual' %}"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>Resumen anual</a>
+</nav>

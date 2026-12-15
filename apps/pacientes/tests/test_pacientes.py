@@ -282,3 +282,12 @@ def test_pagina_403_en_espanol(client, db):
     client.force_login(_usuario("soporte", ADMINISTRADOR))
     r = client.get(reverse("pacientes:lista"))
     assert r.status_code == 403 and "No tienes acceso" in r.content.decode()
+
+
+def test_lista_de_pacientes_en_grilla_con_contador(cliente):
+    hoy = timezone.localdate()
+    for i in range(23):
+        Paciente.objects.create(nombres=f"Paciente {i:02d}", telefono=f"09900000{i:02d}", fecha_nacimiento=hoy.replace(year=hoy.year - 30),
+                                consentimiento_fecha=timezone.now())
+    html = cliente.get(reverse("pacientes:lista")).content.decode()
+    assert "dg-grid" in html and 'data-label="Teléfono"' in html and "Mostrando 1–20 de 23 pacientes" in html
