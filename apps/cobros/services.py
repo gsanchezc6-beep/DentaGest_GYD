@@ -2,6 +2,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.agenda.models import Cita
 from apps.bitacora.models import RegistroBitacora
@@ -43,6 +44,14 @@ def cobrable(cita):
     return cita.estado == Cita.PROGRAMADA and cita.cobro_id is None
 
 
+def motivo_no_cobrable(cita, quien="Esta cita"):
+    """Por qué no se puede cobrar, con el cuándo y el cuánto si ya se cobró."""
+    if cita.cobro_id:
+        cuando = timezone.localtime(cita.cobro.fecha)
+        return f"{quien} ya se cobró el {cuando:%d/%m/%Y} a las {cuando:%H:%M} por {dinero(cita.cobro.total)}."
+    return f"{quien} está {cita.get_estado_display().lower()}; solo se cobran citas programadas."
+
+
 def sesiones_posibles(cita):
     """Otras citas programadas y sin cobrar del mismo paciente, desde hoy: las sesiones del mismo tratamiento."""
     return (Cita.objects.filter(paciente_id=cita.paciente_id, estado=Cita.PROGRAMADA, cobro__isnull=True, inicio__gte=cita.inicio)
@@ -59,7 +68,7 @@ def cobrar(cita, lineas, usuario, sesiones=()):
         if c.paciente_id != cita.paciente_id:
             raise CobroNoValido("Las sesiones deben ser del mismo paciente.")
         if not cobrable(c):
-            raise CobroNoValido("Solo se cobran citas programadas que aún no estén pagadas.")
+            raise CobroNoValido(motivo_no_cobrable(c, f"La cita del {timezone.localtime(c.inicio):%d/%m/%Y %H:%M}"))
     if not lineas:
         raise CobroNoValido("Agrega al menos un servicio.")
     r = calcular(lineas)

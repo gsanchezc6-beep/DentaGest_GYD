@@ -26,7 +26,7 @@
           <td data-label="Rol">{% if u.rol %}<span class="dg-accion {% if u.rol == 'Odontóloga' %}crear{% else %}modificar{% endif %}">{{ u.rol }}</span>{% else %}<span class="text-muted small">Sin rol</span>{% endif %}{% if u.is_superuser %} <span class="dg-accion acceso_temporal">Superusuario</span>{% endif %}</td>
           <td data-label="Estado">{% if u.is_active %}Activa{% else %}<span class="text-muted">Desactivada</span>{% endif %}</td>
           <td data-label="Último acceso" class="small">{{ u.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
-          <td class="text-end dg-celda-acciones">{% if u.editable %}<a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'usuarios:editar' u.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar<span class="visually-hidden"> {{ u.username }}</span></a>{% else %}<span class="small text-muted" title="Solo la odontóloga o un superusuario modifican esta cuenta"><i class="bi bi-lock me-1" aria-hidden="true"></i>Protegida</span>{% endif %}</td>
+          <td class="text-end dg-celda-acciones">{% if not u.motivo %}<a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'usuarios:editar' u.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar<span class="visually-hidden"> {{ u.username }}</span></a>{% else %}<span class="small text-muted" title="{{ u.motivo }}"><i class="bi bi-lock me-1" aria-hidden="true"></i>Protegida<span class="visually-hidden">: {{ u.motivo }}</span></span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

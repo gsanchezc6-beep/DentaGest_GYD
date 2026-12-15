@@ -71,7 +71,7 @@ def formulario(request, pk=None):
     _solo_odontologa(request)
     cita = get_object_or_404(Cita.objects.select_related("paciente", "servicio", "cobro"), pk=pk) if pk else None
     if cita and not cita.reprogramable:
-        messages.error(request, "Esta cita ya no se puede reprogramar.")
+        messages.error(request, services.MENSAJE_NO_REPROGRAMABLE.format(estado=cita.get_estado_display().lower()))
         return redirect(_url_dia(timezone.localtime(cita.inicio).date()))
     if cita:
         local = timezone.localtime(cita.inicio)

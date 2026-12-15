@@ -2,7 +2,7 @@ from django import forms
 from django.utils import timezone
 
 from .models import Paciente
-from .services import es_menor
+from .services import edad, es_menor
 
 REPRESENTANTE = ("representante_nombres", "representante_parentesco", "representante_telefono")
 
@@ -36,16 +36,18 @@ class PacienteForm(forms.ModelForm):
     def clean_fecha_nacimiento(self):
         fecha = self.cleaned_data["fecha_nacimiento"]
         if fecha > timezone.localdate():
-            raise forms.ValidationError("La fecha de nacimiento no puede ser futura.")
+            raise forms.ValidationError(f"La fecha de nacimiento no puede ser posterior a hoy ({timezone.localdate():%d/%m/%Y}).")
         return fecha
 
     def clean(self):
         datos = super().clean()
         nacimiento = datos.get("fecha_nacimiento")
         if nacimiento and es_menor(nacimiento):
-            for campo in REPRESENTANTE:
-                if not datos.get(campo) and campo not in self.errors:
-                    self.add_error(campo, "Obligatorio: el paciente es menor de 18 años.")
+            faltan = [c for c in REPRESENTANTE if not datos.get(c) and c not in self.errors]
+            for campo in faltan:
+                self.add_error(campo, "Obligatorio: el paciente es menor de 18 años.")
+            if faltan:
+                self.add_error(None, f"El paciente tiene {edad(nacimiento)} años: registra a su representante (nombre, parentesco y teléfono).")
         elif nacimiento:
             for campo in REPRESENTANTE:
                 datos[campo] = ""  # un adulto no lleva representante

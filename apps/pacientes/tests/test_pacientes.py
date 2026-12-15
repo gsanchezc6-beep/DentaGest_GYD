@@ -291,3 +291,20 @@ def test_lista_de_pacientes_en_grilla_con_contador(cliente):
                                 consentimiento_fecha=timezone.now())
     html = cliente.get(reverse("pacientes:lista")).content.decode()
     assert "dg-grid" in html and 'data-label="Teléfono"' in html and "Mostrando 1–20 de 23 pacientes" in html
+
+# --- Mensajes de error específicos (pedido del usuario 2026-12-15) ---
+
+def test_telefono_invalido_muestra_el_formato_esperado(cliente):
+    r = cliente.post(reverse("pacientes:nuevo"), _datos(telefono="12345"))
+    assert "10 dígitos que empiece con 09, por ejemplo 0991234567" in r.content.decode()
+
+
+def test_menor_sin_representante_dice_su_edad_y_que_falta(cliente):
+    r = cliente.post(reverse("pacientes:nuevo"), _datos(fecha_nacimiento=_hace(12).isoformat()))
+    assert "El paciente tiene 12 años: registra a su representante (nombre, parentesco y teléfono)." in r.content.decode()
+
+
+def test_fecha_futura_dice_la_fecha_de_hoy(cliente):
+    manana = timezone.localdate() + datetime.timedelta(days=1)
+    r = cliente.post(reverse("pacientes:nuevo"), _datos(fecha_nacimiento=manana.isoformat()))
+    assert f"no puede ser posterior a hoy ({timezone.localdate():%d/%m/%Y})" in r.content.decode()

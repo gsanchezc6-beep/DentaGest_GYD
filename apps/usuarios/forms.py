@@ -31,6 +31,7 @@ class UsuarioForm(forms.ModelForm):
         self.fields["is_active"].widget.attrs["class"] = "form-check-input"
         self.fields["ver_bitacora"].widget.attrs["class"] = "form-check-input"
         self.fields["rol"].choices = [("", "Sin rol (no ve ningún módulo)")] + [(r, r) for r in services.roles_asignables(actor)]
+        self.fields["rol"].error_messages["invalid_choice"] = "Solo la odontóloga puede asignar el rol Odontóloga."
         editando = self.instance.pk is not None
         if editando:
             self.fields["rol"].initial = rol_de(self.instance) or ""
@@ -45,8 +46,9 @@ class UsuarioForm(forms.ModelForm):
 
     def clean_username(self):
         nombre = self.cleaned_data["username"]
-        if get_user_model().objects.filter(username__iexact=nombre).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError("Ya existe un usuario con ese nombre.")
+        otro = get_user_model().objects.filter(username__iexact=nombre).exclude(pk=self.instance.pk).first()
+        if otro:
+            raise forms.ValidationError(f"Ya existe el usuario «{otro.username}» (no se distinguen mayúsculas).")
         return nombre
 
     def clean(self):

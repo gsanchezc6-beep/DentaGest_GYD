@@ -22,10 +22,17 @@ def puede_conceder_permisos_clinicos(actor):
     return es_odontologa(actor)
 
 
-def puede_editar(actor, objetivo):
+def motivo_protegida(actor, objetivo):
+    """Por qué el actor no puede modificar esa cuenta, o None si puede."""
     if objetivo.is_superuser and not actor.is_superuser:
-        return False
-    return not (es_odontologa(objetivo) and not es_odontologa(actor))  # el Administrador no toca la cuenta de la odontóloga
+        return "Esta cuenta es de superusuario: solo otro superusuario la modifica."
+    if es_odontologa(objetivo) and not es_odontologa(actor):
+        return "La cuenta de la odontóloga solo la modifica ella."
+    return None
+
+
+def puede_editar(actor, objetivo):
+    return motivo_protegida(actor, objetivo) is None
 
 
 def _permiso_bitacora():

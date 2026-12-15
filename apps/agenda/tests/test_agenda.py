@@ -150,7 +150,7 @@ def test_ultima_cita_que_termina_justo_al_cerrar(cliente, paciente, resina):
 def test_cita_superpuesta_se_rechaza_con_mensaje(cliente, paciente, resina):
     _cita(paciente, resina, _en(_lunes(), "10:00"))
     r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, hora="10:15"))
-    assert r.status_code == 200 and "se cruza con otra cita" in r.content.decode()
+    assert r.status_code == 200 and "se cruza con la cita de" in r.content.decode()
     assert Cita.objects.count() == 1
 
 
@@ -351,3 +351,94 @@ def test_listas_de_paciente_y_servicio_tienen_busqueda(cliente):
         html = cliente.get(url).content.decode()
         assert html.count("data-buscable") >= 2, url
     assert "js/buscador.js" in html
+
+# --- Mensajes de error específicos y accionables (pedido del usuario 2026-12-15) ---
+
+def _dm(fecha):
+    return f"{fecha:%d/%m}"
+
+
+def test_cruce_dice_con_que_cita_choca_y_el_proximo_horario_libre(cliente, paciente, resina):
+    _cita(paciente, resina, _en(_lunes(), "10:00"))
+    r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, hora="10:15"))
+    html = r.content.decode()
+    assert "José Cedeño" in html and "de 10:00 a 10:30" in html and "Resina simple" in html
+    assert f"El próximo horario libre de 30 min es el lunes {_dm(_lunes())} a las 10:30" in html
+
+
+def test_proximo_libre_salta_citas_seguidas(db, paciente, resina):
+    _cita(paciente, resina, _en(_lunes(), "10:00"))
+    _cita(paciente, resina, _en(_lunes(), "10:30"))
+    assert services.proximo_libre(_en(_lunes(), "10:15"), 30) == _en(_lunes(), "11:00")
+
+
+def test_proximo_libre_salta_el_almuerzo(db, paciente, resina):
+    _cita(paciente, resina, _en(_lunes(), "12:30"))
+    assert services.proximo_libre(_en(_lunes(), "12:45"), 30) == _en(_lunes(), "14:00")
+
+
+def test_proximo_libre_pasa_al_dia_siguiente_y_salta_el_domingo(db, paciente, resina):
+    sabado = _lunes() + datetime.timedelta(days=5)
+    _cita(paciente, resina, _en(sabado, "18:30"))
+    assert services.proximo_libre(_en(sabado, "18:45"), 30) == _en(sabado + datetime.timedelta(days=2), "08:30")
+
+
+def test_proximo_libre_no_cuenta_canceladas(db, paciente, resina):
+    _cita(paciente, resina, _en(_lunes(), "10:00"), estado=Cita.CANCELADA)
+    assert services.proximo_libre(_en(_lunes(), "10:00"), 30) == _en(_lunes(), "10:00")
+
+
+def test_proximo_libre_ignora_la_cita_que_se_reprograma(db, paciente, resina):
+    propia = _cita(paciente, resina, _en(_lunes(), "10:00"))
+    assert services.proximo_libre(_en(_lunes(), "10:00"), 30, excluir_pk=propia.pk) == _en(_lunes(), "10:00")
+
+
+def test_sin_horario_libre_en_14_dias_lo_dice(cliente, paciente, resina):
+    HorarioDia.objects.update(abierto=False)
+    HorarioDia.objects.filter(dia=0).update(abierto=True)
+    for semana in range(3):
+        _cita(paciente, resina, _en(_lunes() + datetime.timedelta(weeks=semana), "08:30"), minutos=270)
+        _cita(paciente, resina, _en(_lunes() + datetime.timedelta(weeks=semana), "14:00"), minutos=300)
+    r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, hora="10:00"))
+    assert "No hay un horario libre de 30 min en los próximos 14 días" in r.content.decode()
+
+
+def test_reprogramar_sobre_otra_cita_dice_con_cual_choca(cliente, paciente, resina):
+    otra = Paciente.objects.create(nombres="Ana Vera", telefono="0998887776", fecha_nacimiento=paciente.fecha_nacimiento,
+                                   consentimiento_fecha=timezone.now())
+    _cita(otra, resina, _en(_lunes(), "11:00"))
+    cita = _cita(paciente, resina, _en(_lunes(), "09:00"))
+    r = cliente.post(reverse("agenda:editar", args=[cita.pk]), _datos(paciente, resina, hora="11:00"))
+    html = r.content.decode()
+    assert "Ana Vera" in html and "de 11:00 a 11:30" in html and "a las 11:30" in html
+
+
+def test_fuera_de_horario_muestra_el_horario_de_ese_dia(cliente, paciente, resina):
+    r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, hora="12:45"))
+    html = r.content.decode()
+    assert f"el lunes {_dm(_lunes())} se atiende de 08:30 a 13:00 y de 14:00 a 19:00" in html
+    assert "una cita de 30 min debe caber completa" in html
+
+
+def test_dia_cerrado_lo_dice(cliente, paciente, resina):
+    domingo = _lunes() + datetime.timedelta(days=6)
+    r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, fecha=domingo, hora="10:00"))
+    assert f"el domingo {_dm(domingo)} no se atiende. Elige otro día." in r.content.decode()
+
+
+def test_hora_pasada_dice_la_hora_actual(cliente, paciente, resina):
+    ayer = timezone.localdate() - datetime.timedelta(days=1)
+    r = cliente.post(reverse("agenda:nueva"), _datos(paciente, resina, fecha=ayer, hora="10:00"))
+    assert f"ya pasó (hoy es {timezone.localdate():%d/%m/%Y}" in r.content.decode()
+
+
+def test_cita_no_reprogramable_dice_su_estado(cliente, paciente, resina):
+    cita = _cita(paciente, resina, _en(_lunes(), "10:00"), estado=Cita.ATENDIDA)
+    r = cliente.get(reverse("agenda:editar", args=[cita.pk]), follow=True)
+    assert "Esta cita está atendida; solo se reprograman citas programadas o con inasistencia." in r.content.decode()
+
+
+def test_cambio_de_estado_no_permitido_dice_cual(cliente, paciente, resina):
+    cita = _cita(paciente, resina, _en(_lunes(), "10:00"), estado=Cita.ATENDIDA)
+    r = cliente.post(reverse("agenda:estado", args=[cita.pk]), {"estado": Cita.CANCELADA}, follow=True)
+    assert "Una cita atendida no puede pasar a «cancelada»" in r.content.decode()

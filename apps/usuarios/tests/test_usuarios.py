@@ -187,3 +187,24 @@ def test_sin_sesion_redirige_al_login(client, db):
 def test_usuarios_en_el_menu(dra, soporte):
     for u in (dra, soporte):
         assert {m["nombre"]: m for m in menu_para(u)}["Usuarios"]["url"] == reverse("usuarios:lista")
+
+# --- Mensajes de error específicos (pedido del usuario 2026-12-15) ---
+
+def test_administrador_que_intenta_dar_el_rol_odontologa_ve_por_que_no(client, soporte):
+    r = _entrar(client, soporte).post(reverse("usuarios:nuevo"), _datos(rol=ODONTOLOGA))
+    assert "Solo la odontóloga puede asignar el rol Odontóloga." in r.content.decode()
+
+
+def test_administrador_ve_que_permisos_no_puede_dar(client, soporte):
+    html = _entrar(client, soporte).get(reverse("usuarios:nuevo")).content.decode()
+    assert "El rol Odontóloga y el permiso de ver la bitácora solo los concede la odontóloga" in html
+
+
+def test_cuenta_protegida_explica_por_que(client, soporte, dra):
+    html = _entrar(client, soporte).get(reverse("usuarios:editar", args=[dra.pk])).content.decode()
+    assert "La cuenta de la odontóloga solo la modifica ella." in html
+
+
+def test_usuario_repetido_dice_cual(client, dra):
+    r = _entrar(client, dra).post(reverse("usuarios:nuevo"), _datos(username="DRA"))
+    assert "Ya existe el usuario «dra» (no se distinguen mayúsculas)." in r.content.decode()

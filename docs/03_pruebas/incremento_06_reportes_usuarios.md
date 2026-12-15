@@ -22,3 +22,15 @@ Casos límite: cobro el 31 de enero a las 23:30 en Guayaquil (ya es febrero en U
 - Hallazgo corregido: en el teléfono el detalle de la bitácora caía bajo la columna de etiquetas; ahora todo el contenido de la celda va en la columna del valor.
 
 Capturas: `bitacora_grilla.jpg`, `bitacora_movil.jpg`, `editar_otro_servicio.jpg`, `cierre_de_caja.jpg`, `reporte_anual.jpg`, `usuarios.jpg`.
+## Mensajes de error específicos (2026-12-15, pedido del usuario)
+
+Inventario de los mensajes de validación (agenda, cobros, pacientes, servicios, usuarios). Cada uno ahora dice qué pasó y qué hacer:
+- Cita que choca: paciente, día, hora de inicio y fin y servicio de la otra cita, y el próximo horario libre con la misma duración (busca 14 días, salta almuerzo, días cerrados y canceladas).
+- Fuera de horario: el horario de atención de ese día; día cerrado: lo dice. Hora pasada: muestra la fecha y hora actuales.
+- Cobro duplicado: cuándo y por cuánto se cobró; cita no cobrable: su estado; precio «desde» menor al mínimo: el mínimo.
+- Menor sin representante: su edad y qué datos faltan; teléfono: formato esperado; fecha futura: la fecha de hoy.
+- Servicio repetido: cuál, y si está desactivado, cómo reactivarlo. Usuario repetido: cuál.
+- Administrador: por qué no puede dar el rol Odontóloga ni ver la bitácora, y por qué una cuenta está protegida (también en la página 403).
+- Sin cambios (ya eran claros): horario de atención del formulario de horarios, contraseña, consentimiento, monto mayor a cero.
+
+Ejecución: 319 pruebas pasan, cobertura 99 %; `makemigrations --check` sin cambios; SQL regenerado; permisos por rol iguales al barrido anterior; mensaje de cruce revisado en escritorio y en móvil (`cita_cruce_movil.jpg`) sin desplazamiento horizontal.

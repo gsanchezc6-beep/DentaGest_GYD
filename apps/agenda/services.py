@@ -14,7 +14,10 @@ TRANSICIONES = {
     Cita.PROGRAMADA: {Cita.ATENDIDA, Cita.CANCELADA, Cita.INASISTENCIA},
     Cita.INASISTENCIA: {Cita.CANCELADA},  # además puede reprogramarse
 }
-MENSAJE_CRUCE = "Ese horario se cruza con otra cita. Elige otra hora."
+MENSAJE_CRUCE = "Otra persona acaba de ocupar ese horario. Elige otra hora."  # carrera entre validar y guardar
+DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+DIAS_BUSQUEDA = 14
+MENSAJE_NO_REPROGRAMABLE = "Esta cita está {estado}; solo se reprograman citas programadas o con inasistencia."
 
 
 class CitaNoValida(Exception):
@@ -50,17 +53,72 @@ def dentro_del_horario(inicio, fin):
     return any(i <= inicio_l.time() and fin_l.time() <= f for i, f in horario.intervalos())
 
 
+def _cruces(inicio, fin, excluir_pk=None):
+    return Cita.objects.filter(estado__in=Cita.OCUPAN_HORARIO, inicio__lt=fin, fin__gt=inicio).exclude(pk=excluir_pk)
+
+
 def hay_cruce(inicio, fin, excluir_pk=None):
-    return Cita.objects.filter(estado__in=Cita.OCUPAN_HORARIO, inicio__lt=fin, fin__gt=inicio).exclude(pk=excluir_pk).exists()
+    return _cruces(inicio, fin, excluir_pk).exists()
+
+
+def _dia(dt):
+    local = timezone.localtime(dt)
+    return f"{DIAS[local.weekday()]} {local:%d/%m}"
+
+
+def _aware(fecha, hora):
+    return timezone.make_aware(datetime.datetime.combine(fecha, hora))
+
+
+def proximo_libre(inicio, minutos, excluir_pk=None, dias=DIAS_BUSQUEDA):
+    """Primer inicio desde `inicio` en que caben `minutos` dentro de una jornada y sin cruzar otra cita; None si no hay."""
+    duracion = datetime.timedelta(minutes=minutos)
+    horarios = {h.dia: h.intervalos() for h in HorarioDia.objects.all()}
+    candidato = max(inicio, ahora()).replace(second=0, microsecond=0)
+    fecha = timezone.localtime(candidato).date()
+    for _ in range(dias + 1):
+        for abre, cierra in horarios.get(fecha.weekday(), []):
+            candidato = max(candidato, _aware(fecha, abre))
+            while candidato + duracion <= _aware(fecha, cierra):
+                choque = _cruces(candidato, candidato + duracion, excluir_pk).order_by("-fin").first()
+                if not choque:
+                    return candidato
+                candidato = choque.fin
+        fecha += datetime.timedelta(days=1)
+        candidato = _aware(fecha, datetime.time.min)
+    return None
+
+
+def _horario_del_dia(inicio, minutos):
+    local = timezone.localtime(inicio)
+    horario = HorarioDia.objects.filter(dia=local.weekday()).first()
+    tramos = horario.intervalos() if horario else []
+    if not tramos:
+        return f"Ese día queda fuera del horario de atención: el {_dia(inicio)} no se atiende. Elige otro día."
+    texto = " y ".join(f"de {i:%H:%M} a {f:%H:%M}" for i, f in tramos)
+    return (f"Esa hora queda fuera del horario de atención: el {_dia(inicio)} se atiende {texto}, "
+            f"y una cita de {minutos} min debe caber completa en uno de esos tramos.")
+
+
+def _mensaje_cruce(inicio, fin, excluir_pk):
+    otra = _cruces(inicio, fin, excluir_pk).select_related("paciente", "servicio").order_by("inicio").first()
+    minutos = int((fin - inicio).total_seconds() // 60)
+    texto = (f"Ese horario se cruza con la cita de {otra.paciente} el {_dia(otra.inicio)} "
+             f"de {timezone.localtime(otra.inicio):%H:%M} a {timezone.localtime(otra.fin):%H:%M} ({otra.servicio}).")
+    libre = proximo_libre(inicio, minutos, excluir_pk)
+    if libre:
+        return f"{texto} El próximo horario libre de {minutos} min es el {_dia(libre)} a las {timezone.localtime(libre):%H:%M}."
+    return f"{texto} No hay un horario libre de {minutos} min en los próximos {DIAS_BUSQUEDA} días."
 
 
 def validar(inicio, fin, excluir_pk=None, permitir_pasado=False):
+    minutos = int((fin - inicio).total_seconds() // 60)
     if not permitir_pasado and inicio < ahora():
-        raise CitaNoValida("No se puede agendar en una fecha u hora que ya pasó.")
+        raise CitaNoValida(f"No se puede agendar en una fecha u hora que ya pasó (hoy es {timezone.localtime(ahora()):%d/%m/%Y, %H:%M}).")
     if not dentro_del_horario(inicio, fin):
-        raise CitaNoValida("Esa hora queda fuera del horario de atención (o cruza el almuerzo).")
+        raise CitaNoValida(_horario_del_dia(inicio, minutos))
     if hay_cruce(inicio, fin, excluir_pk):
-        raise CitaNoValida(MENSAJE_CRUCE)
+        raise CitaNoValida(_mensaje_cruce(inicio, fin, excluir_pk))
 
 
 def _hora(dt):
@@ -89,7 +147,7 @@ def crear(paciente, servicio, inicio, duracion, usuario, sin_cita=False):
 @transaction.atomic
 def reprogramar(cita, paciente, servicio, inicio, duracion, usuario):
     if not cita.reprogramable:
-        raise CitaNoValida("Solo se reprograman citas programadas o con inasistencia.")
+        raise CitaNoValida(MENSAJE_NO_REPROGRAMABLE.format(estado=cita.get_estado_display().lower()))
     fin = inicio + datetime.timedelta(minutes=duracion)
     validar(inicio, fin, excluir_pk=cita.pk)
     cambios = []
@@ -112,7 +170,8 @@ def reprogramar(cita, paciente, servicio, inicio, duracion, usuario):
 @transaction.atomic
 def cambiar_estado(cita, estado, usuario):
     if estado not in TRANSICIONES.get(cita.estado, set()):
-        raise CitaNoValida(f"Una cita {cita.get_estado_display().lower()} no puede pasar a ese estado.")
+        nuevo = dict(Cita.ESTADOS).get(estado, estado)
+        raise CitaNoValida(f"Una cita {cita.get_estado_display().lower()} no puede pasar a «{str(nuevo).lower()}».")
     anterior = cita.get_estado_display()
     cita.estado = estado
     cita.save(update_fields=["estado"])

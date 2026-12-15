@@ -247,3 +247,20 @@ def test_lista_de_servicios_en_grilla_con_contador(cliente):
 def test_radios_del_tipo_de_precio_con_estilo_del_sistema(cliente):
     html = cliente.get(reverse("servicios:nuevo")).content.decode()
     assert html.count('class="form-check-input"') >= 3  # sin la clase quedan pegados a su etiqueta
+
+# --- Mensajes de error específicos (pedido del usuario 2026-12-15) ---
+
+def test_nombre_repetido_dice_cual(cliente):
+    r = cliente.post(reverse("servicios:nuevo"), _datos(nombre="resina SIMPLE"))
+    assert "Ya existe el servicio «Resina simple»." in r.content.decode()
+
+
+def test_nombre_repetido_de_un_servicio_desactivado_dice_como_recuperarlo(cliente):
+    Servicio.objects.filter(nombre="Resina simple").update(activo=False)
+    r = cliente.post(reverse("servicios:nuevo"), _datos(nombre="Resina simple"))
+    assert "«Resina simple» está desactivado: reactívalo desde la pestaña Inactivos." in r.content.decode()
+
+
+def test_precio_desde_dice_que_es_el_minimo(cliente):
+    r = cliente.post(reverse("servicios:nuevo"), _datos(tipo_precio=Servicio.DESDE, precio="0", elegible_descuento=None))
+    assert "Escribe el precio mínimo desde el que se cobra (mayor a 0)" in r.content.decode()

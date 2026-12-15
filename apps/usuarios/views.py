@@ -28,7 +28,7 @@ def lista(request):
     p = paginar(request, usuarios, 25, ("usuario", "usuarios"))
     for u in p["pagina"]:
         u.rol = rol_de(u)
-        u.editable = services.puede_editar(request.user, u)
+        u.motivo = services.motivo_protegida(request.user, u)
     return render(request, "usuarios/lista.html", {**contexto_app(request), "p": p, "q": q})
 
 
@@ -36,8 +36,9 @@ def lista(request):
 def formulario(request, pk=None):
     _verificar(request)
     usuario = get_object_or_404(get_user_model(), pk=pk) if pk else None
-    if usuario and not services.puede_editar(request.user, usuario):
-        raise PermissionDenied
+    motivo = usuario and services.motivo_protegida(request.user, usuario)
+    if motivo:
+        raise PermissionDenied(motivo)
     form = UsuarioForm(request.POST or None, instance=usuario, actor=request.user)
     if request.method == "POST" and form.is_valid():
         guardado = services.guardar(form, request.user)

@@ -16,9 +16,11 @@ class ServicioForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = " ".join(self.cleaned_data["nombre"].split())
-        repetido = Servicio.objects.annotate(n=Lower("nombre")).filter(n=nombre.lower()).exclude(pk=self.instance.pk)
-        if repetido.exists():
-            raise forms.ValidationError("Ya existe un servicio con ese nombre.")
+        repetido = Servicio.objects.annotate(n=Lower("nombre")).filter(n=nombre.lower()).exclude(pk=self.instance.pk).first()
+        if repetido and not repetido.activo:
+            raise forms.ValidationError(f"«{repetido.nombre}» está desactivado: reactívalo desde la pestaña Inactivos.")
+        if repetido:
+            raise forms.ValidationError(f"Ya existe el servicio «{repetido.nombre}».")
         return nombre
 
     def clean(self):
@@ -28,7 +30,7 @@ class ServicioForm(forms.ModelForm):
             datos["precio"] = None
             self.errors.pop("precio", None)  # el precio no aplica
         elif tipo and "precio" not in self.errors and (precio is None or precio <= 0):
-            self.add_error("precio", "Escribe un precio mayor a 0." if tipo == Servicio.FIJO else "Escribe el precio mínimo (mayor a 0).")
+            self.add_error("precio", "Escribe un precio mayor a 0." if tipo == Servicio.FIJO else "Escribe el precio mínimo desde el que se cobra (mayor a 0).")
         if tipo == Servicio.DESDE and datos.get("elegible_descuento"):
             self.add_error("elegible_descuento", "Un servicio con precio «desde» no es elegible para el descuento (RF-11).")
         return datos

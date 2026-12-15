@@ -295,3 +295,31 @@ def test_cobros_en_el_menu_solo_de_la_odontologa(dra):
 
 def test_cobros_no_se_registran_en_el_admin():
     assert Cobro not in admin.site._registry
+
+# --- Mensajes de error específicos (pedido del usuario 2026-12-15) ---
+
+def test_cobro_duplicado_dice_cuando_y_por_cuanto(cliente, cita, dra):
+    cobro = services.cobrar(cita, [(cita.servicio, 1, cita.servicio.precio)], dra)
+    html = cliente.get(reverse("cobros:nuevo", args=[cita.pk]), follow=True).content.decode()
+    cuando = timezone.localtime(cobro.fecha)
+    assert f"Esta cita ya se cobró el {cuando:%d/%m/%Y} a las {cuando:%H:%M} por {services.dinero(cobro.total)}" in html
+
+
+def test_cita_no_programada_dice_su_estado(cliente, paciente):
+    cita = _cita(paciente, _s("Consulta odontológica"), estado=Cita.CANCELADA)
+    html = cliente.get(reverse("cobros:nuevo", args=[cita.pk]), follow=True).content.decode()
+    assert "Esta cita está cancelada; solo se cobran citas programadas." in html
+
+
+def test_cobrar_sesion_ya_pagada_dice_cual(paciente, dra):
+    s = _s("Consulta odontológica")
+    primera, segunda = _cita(paciente, s, hora="10:00"), _cita(paciente, s, hora="11:00")
+    services.cobrar(segunda, [(s, 1, s.precio)], dra)
+    with pytest.raises(services.CobroNoValido, match=r"La cita del \d\d/\d\d/\d{4} 11:00 ya se cobró el"):
+        services.cobrar(primera, [(s, 1, s.precio)], dra, [segunda])
+
+def test_precio_menor_al_minimo_desde_dice_el_minimo(cliente, paciente):
+    s = _s("Blanqueamiento")
+    cita = _cita(paciente, s)
+    r = cliente.post(reverse("cobros:nuevo", args=[cita.pk]), _datos((s, 1, "50.00")))
+    assert "El precio mínimo de «Blanqueamiento» es $80,00" in r.content.decode()

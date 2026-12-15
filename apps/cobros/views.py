@@ -51,7 +51,7 @@ def nuevo(request, pk):
     cita = get_object_or_404(Cita.objects.select_related("paciente", "servicio"), pk=pk)
     volver = f"{reverse('agenda:dia')}?fecha={timezone.localtime(cita.inicio).date().isoformat()}"
     if not services.cobrable(cita):
-        messages.error(request, "Esta cita ya está pagada o no está programada; solo se cobran citas programadas sin pagar.")
+        messages.error(request, services.motivo_no_cobrable(cita))
         return redirect(volver)
     s = cita.servicio
     inicial = [{"servicio": s.pk, "cantidad": 1, "precio": s.precio}] if s.activo else []
