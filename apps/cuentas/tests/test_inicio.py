@@ -122,3 +122,18 @@ def test_admin_tema_claro_y_volver_a_dentagest(client, administrador):
     assert "Volver a DentaGest" in html and 'href="/"' in html
     assert "logo-icono.png" in html
     assert "theme-toggle" not in html  # sin selector de tema oscuro
+
+
+@pytest.mark.django_db
+def test_permisos_en_espanol():
+    from django.contrib.auth.models import Permission
+    assert Permission.objects.get(codename="add_group").name == "Puede agregar grupo"
+    assert Permission.objects.get(codename="view_usuario").name == "Puede ver usuario"
+    assert not Permission.objects.filter(name__startswith="Can ").exists()
+
+
+def test_nueva_cita_marcada_como_proximamente(client, odontologa):
+    client.force_login(odontologa)
+    html = client.get(reverse("inicio")).content.decode()
+    inicio = html.index("Nueva cita")
+    assert 'aria-disabled="true"' in html[inicio - 300:inicio] and "Próximamente" in html[inicio:inicio + 80]

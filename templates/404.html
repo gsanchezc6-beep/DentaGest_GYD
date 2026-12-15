@@ -1,0 +1,8 @@
+{% extends "cuentas/acceso_base.html" %}
+{% block titulo %}Página no encontrada · DentaGest{% endblock %}
+{% block encabezado %}No encontramos esta página{% endblock %}
+{% block subtitulo %}{% endblock %}
+{% block tarjeta %}
+<p class="text-center">Puede que el enlace esté mal escrito o que el registro ya no exista.</p>
+<a class="btn btn-primary w-100" href="{% url 'inicio' %}">Volver al inicio</a>
+{% endblock %}

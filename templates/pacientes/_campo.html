@@ -1,0 +1,6 @@
+{% with f=campo %}
+<label for="{{ f.id_for_label }}" class="form-label">{{ f.label|capfirst }}{% if f.field.required or obligatorio %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+<input type="{{ f.field.widget.input_type }}" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:''|stringformat:'s' }}"
+  class="form-control{% if f.errors %} is-invalid{% endif %}"{% if f.field.widget.attrs.placeholder %} placeholder="{{ f.field.widget.attrs.placeholder }}"{% endif %}{% if f.field.widget.attrs.inputmode %} inputmode="{{ f.field.widget.attrs.inputmode }}"{% endif %}{% if f.field.max_length %} maxlength="{% if f.field.widget.attrs.inputmode %}13{% else %}{{ f.field.max_length }}{% endif %}"{% endif %}{% if f.field.required %} required{% endif %}{% if f.errors %} aria-describedby="{{ f.id_for_label }}-error"{% endif %}>
+{% for e in f.errors %}<div class="invalid-feedback" id="{{ f.id_for_label }}-error">{{ e }}</div>{% endfor %}
+{% endwith %}

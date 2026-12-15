@@ -10,7 +10,7 @@ ADMINISTRADOR = "Administrador"
 MODULOS = [
     ("Inicio", "house", None, {ODONTOLOGA, ADMINISTRADOR, None}, "inicio", None),
     ("Agenda", "calendar-week", "Consultorio", {ODONTOLOGA}, None, None),
-    ("Pacientes", "people", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Pacientes", "people", "Consultorio", {ODONTOLOGA}, "pacientes:lista", None),
     ("Cobros", "cash-coin", "Consultorio", {ODONTOLOGA}, None, None),
     ("Reportes", "bar-chart-line", "Consultorio", {ODONTOLOGA}, None, None),
     ("Usuarios", "person-gear", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),

@@ -26,7 +26,15 @@
 | RF-01/LOPDP Admin sin datos clínicos; enlace solo para superusuarios | `cuentas/admin.py`, `app_base.html` | `test_admin_sin_modelos_clinicos`, `test_enlace_admin_solo_para_superusuario` |
 | RNF-01 Barra lateral plegable en escritorio | `app_base.html` (`localStorage`) | `test_un_solo_boton_de_menu_para_escritorio_y_movil`, `test_nombre_del_modulo_en_la_barra_superior` + revisión manual |
 | RNF-01 /admin siempre en tema claro, con la marca y «Volver a DentaGest» | `templates/admin/`, `admin_dentagest.css` | `test_admin_tema_claro_y_volver_a_dentagest` |
+| RF-02 Registrar paciente con nombres, teléfono 09XXXXXXXX y fecha de nacimiento; correo opcional | `apps/pacientes` (`Paciente`, `PacienteForm`, `services.guardar`) | `test_registrar_paciente_adulto`, `test_campos_obligatorios`, `test_correo_es_opcional_pero_valido`, `test_telefono_debe_ser_09_y_10_digitos`, `test_telefono_acepta_espacios_y_los_quita`, `test_fecha_de_nacimiento_no_puede_ser_futura` |
+| RF-02 Menor de 18: representante obligatorio (nombres, parentesco, teléfono) | `services.edad`/`es_menor`, `PacienteForm.clean` | `test_edad_en_anios_cumplidos`, `test_menor_de_edad_es_quien_no_cumple_18`, `test_menor_sin_representante_se_rechaza`, `test_menor_con_representante_se_registra`, `test_quien_cumple_18_hoy_no_necesita_representante`, `test_un_dia_antes_de_cumplir_18_si_necesita_representante`, `test_adulto_no_guarda_datos_de_representante` |
+| RF-02 Editar y buscar (sin tildes, por nombre o teléfono) | `pacientes.views`, extensión `unaccent` | `test_editar_paciente`, `test_editar_paciente_inexistente_da_404`, `test_buscar_por_nombre_sin_tildes_ni_mayusculas`, `test_buscar_por_telefono`, `test_lista_sin_resultados_muestra_mensaje`, `test_nombre_se_escapa_en_la_lista` |
+| RNF-03 Consentimiento del paciente registrado con fecha | `Paciente.consentimiento_fecha` | `test_sin_consentimiento_no_se_registra`, `test_editar_conserva_la_fecha_del_consentimiento` |
+| RF-10 Crear y modificar pacientes queda en la bitácora, sin datos personales | `services.guardar` | `test_registrar_y_editar_quedan_en_la_bitacora`, `test_bitacora_no_guarda_los_datos_personales`, `test_guardar_sin_cambios_no_llena_la_bitacora` |
+| RF-01 Pacientes solo para la odontóloga (ni Administrador ni superusuario) | `services.puede_gestionar` | `test_sin_sesion_redirige_al_login`, `test_administrador_no_accede_a_pacientes`, `test_superusuario_administrador_tampoco_accede`, `test_pacientes_en_el_menu_solo_de_la_odontologa`, `test_paciente_no_se_registra_en_el_admin` |
+| RNF-01 Admin legible (contraste ≥ 4,5:1) y permisos en español | `admin_dentagest.css`, `cuentas.apps.permisos_en_espanol` | `test_permisos_en_espanol` + revisión de contraste en navegador |
 
+Pruebas de pacientes en `apps/pacientes/tests/test_pacientes.py`.
 Pruebas de bitácora en `apps/bitacora/tests/test_bitacora.py`.
 Pruebas de inicio en `apps/cuentas/tests/test_inicio.py` y de esquema en `apps/cuentas/tests/test_esquema.py`.
 Pruebas de recuperación en `apps/cuentas/tests/test_recuperar_clave.py`.

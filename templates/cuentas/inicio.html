@@ -9,8 +9,9 @@
   </div>
   {% if rol == ODONTOLOGA %}
   <div class="d-flex flex-wrap gap-2">
-    <button class="btn btn-primary" disabled title="Disponible con el módulo de agenda"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Nueva cita</button>
-    <button class="btn btn-outline-primary" disabled title="Disponible con el módulo de pacientes"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</button>
+    
+    <a class="btn btn-primary" href="{% url 'pacientes:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</a>
+    <span class="btn dg-btn-pronto" role="button" aria-disabled="true" tabindex="0" title="La agenda llega en el próximo incremento"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nueva cita <span class="dg-pronto ms-1">Próximamente</span></span>
   </div>
   {% endif %}
 </div>

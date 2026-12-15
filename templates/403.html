@@ -1,0 +1,8 @@
+{% extends "cuentas/acceso_base.html" %}
+{% block titulo %}Sin acceso · DentaGest{% endblock %}
+{% block encabezado %}No tienes acceso a esta sección{% endblock %}
+{% block subtitulo %}{% endblock %}
+{% block tarjeta %}
+<p class="text-center">Tu rol no permite ver esta página. Si crees que deberías tener acceso, pídeselo a la odontóloga.</p>
+<a class="btn btn-primary w-100" href="{% url 'inicio' %}">Volver al inicio</a>
+{% endblock %}

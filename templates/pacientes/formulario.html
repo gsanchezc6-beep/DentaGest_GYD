@@ -1,0 +1,75 @@
+{% extends "app_base.html" %}
+{% block titulo %}{% if paciente %}Editar paciente{% else %}Nuevo paciente{% endif %} · DentaGest{% endblock %}
+{% block modulo %}Pacientes{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta" class="mb-2"><a href="{% url 'pacientes:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a pacientes</a></nav>
+<h2 class="h4 fw-bold mb-3">{% if paciente %}Editar a {{ paciente.nombres }}{% else %}Nuevo paciente{% endif %}</h2>
+
+<form method="post" novalidate class="dg-formulario">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-datos">
+    <h3 class="h6 fw-bold mb-3" id="t-datos">Datos del paciente</h3>
+    <div class="row g-3">
+      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.nombres %}</div>
+      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.telefono %}</div>
+      <div class="col-sm-6">
+        {% include "pacientes/_campo.html" with campo=form.fecha_nacimiento %}
+        <div class="form-text" id="dg-edad" aria-live="polite"></div>
+      </div>
+      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.correo %}</div>
+    </div>
+  </section>
+
+  <section class="dg-panel p-3 p-md-4 mb-3" id="dg-representante" aria-labelledby="t-repr">
+    <h3 class="h6 fw-bold mb-1" id="t-repr">Representante</h3>
+    <p class="small text-muted mb-3">Obligatorio porque el paciente es menor de 18 años.</p>
+    <div class="row g-3">
+      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.representante_nombres obligatorio=True %}</div>
+      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.representante_parentesco obligatorio=True %}</div>
+      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.representante_telefono obligatorio=True %}</div>
+    </div>
+  </section>
+
+  <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-cons">
+    <h3 class="h6 fw-bold mb-2" id="t-cons">Consentimiento de datos</h3>
+    {% if paciente %}
+      <p class="mb-0 small"><i class="bi bi-shield-check text-success me-1" aria-hidden="true"></i>Consentimiento registrado el {{ paciente.consentimiento_fecha|date:"d/m/Y \a \l\a\s H:i" }}.</p>
+    {% else %}
+      <div class="form-check">
+        <input class="form-check-input{% if form.consentimiento.errors %} is-invalid{% endif %}" type="checkbox" name="consentimiento" id="{{ form.consentimiento.id_for_label }}" {% if form.consentimiento.value %}checked{% endif %}>
+        <label class="form-check-label" for="{{ form.consentimiento.id_for_label }}">{{ form.consentimiento.label }}</label>
+        {% for e in form.consentimiento.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      <p class="small text-muted mt-2 mb-0">Los datos se usan solo para la atención en el consultorio, conforme a la Ley Orgánica de Protección de Datos Personales.</p>
+    {% endif %}
+  </section>
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% if paciente %}Guardar cambios{% else %}Registrar paciente{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'pacientes:lista' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Muestra la edad y el bloque del representante según la fecha de nacimiento. El servidor valida igual.
+  (function () {
+    var fecha = document.getElementById("{{ form.fecha_nacimiento.id_for_label }}"),
+        bloque = document.getElementById("dg-representante"), aviso = document.getElementById("dg-edad");
+    function edad(v) {
+      var n = new Date(v + "T00:00:00"), h = new Date();
+      var e = h.getFullYear() - n.getFullYear();
+      if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) e--;
+      return e;
+    }
+    function actualizar() {
+      var e = fecha.value ? edad(fecha.value) : null, menor = e !== null && e >= 0 && e < 18;
+      bloque.hidden = !menor;
+      aviso.textContent = e !== null && e >= 0 ? e + (e === 1 ? " año" : " años") + (menor ? " · menor de edad" : "") : "";
+    }
+    fecha.addEventListener("input", actualizar);
+    actualizar();
+  })();
+</script>
+{% endblock %}

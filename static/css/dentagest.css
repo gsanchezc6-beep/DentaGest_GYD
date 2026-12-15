@@ -201,3 +201,8 @@ body { background: var(--dg-menta-claro); }
 .dg-accion.modificar { background: rgba(12, 128, 201, .12); color: var(--dg-azul); }
 .dg-accion.eliminar { background: rgba(220, 53, 69, .12); color: #b02a37; }
 .dg-accion.acceso_temporal { background: rgba(255, 193, 7, .18); color: #8a6100; }
+/* Acción que aún no existe: se ve como "próximamente", no como un botón roto. */
+.dg-btn-pronto { display: inline-flex; align-items: center; border: 1px dashed #9bb3c2; color: #3d566a; background: #fff; cursor: default; }
+.dg-btn-pronto:hover, .dg-btn-pronto:focus-visible { border-color: var(--dg-menta-oscuro); color: #3d566a; }
+.dg-enlace-fila { color: var(--dg-marino); text-decoration: none; }
+.dg-enlace-fila:hover, .dg-enlace-fila:focus-visible { color: var(--dg-menta-oscuro); text-decoration: underline; }

@@ -1,0 +1,54 @@
+{% extends "app_base.html" %}
+{% block titulo %}Pacientes · DentaGest{% endblock %}
+{% block modulo %}Pacientes{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <form method="get" class="flex-grow-1" role="search" aria-label="Buscar pacientes">
+    <label for="q" class="visually-hidden">Buscar por nombre o teléfono</label>
+    <div class="input-group dg-buscador">
+      <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+      <input id="q" name="q" type="search" class="form-control" value="{{ q }}" placeholder="Buscar por nombre o teléfono" autofocus>
+      {% if q %}<a class="btn btn-outline-secondary" href="{% url 'pacientes:lista' %}" aria-label="Quitar búsqueda"><i class="bi bi-x-lg" aria-hidden="true"></i></a>{% endif %}
+      <button class="btn btn-outline-primary">Buscar</button>
+    </div>
+  </form>
+  <a class="btn btn-primary text-nowrap" href="{% url 'pacientes:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</a>
+</div>
+
+<div class="dg-panel">
+  {% if pagina.object_list %}
+  <div class="table-responsive">
+    <table class="table dg-tabla align-middle">
+      <thead><tr><th scope="col">Paciente</th><th scope="col">Teléfono</th><th scope="col">Edad</th><th scope="col" class="d-none d-lg-table-cell">Representante</th><th scope="col" class="d-none d-md-table-cell"><span class="visually-hidden">Acciones</span></th></tr></thead>
+      <tbody>
+        {% for p in pagina %}
+        <tr>
+          <td class="fw-semibold"><a href="{% url 'pacientes:editar' p.pk %}" class="dg-enlace-fila">{{ p.nombres }}</a>{% if p.correo %}<br><span class="small text-muted fw-normal">{{ p.correo }}</span>{% endif %}</td>
+          <td class="text-nowrap">{{ p.telefono }}</td>
+          <td><span class="text-nowrap">{{ p.edad }} año{{ p.edad|pluralize }}</span>{% if p.es_menor %} <span class="dg-accion acceso_temporal">Menor</span>{% endif %}</td>
+          <td class="small d-none d-lg-table-cell">{% if p.representante_nombres %}{{ p.representante_nombres }} <span class="text-muted">({{ p.representante_parentesco }})</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="text-end d-none d-md-table-cell"><a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'pacientes:editar' p.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pagina.has_other_pages %}
+  <nav class="d-flex justify-content-between align-items-center p-3 border-top" aria-label="Páginas">
+    <span class="small text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} · {{ pagina.paginator.count }} pacientes</span>
+    <div class="btn-group">
+      {% if pagina.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?q={{ q|urlencode }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+      {% if pagina.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?q={{ q|urlencode }}&pagina={{ pagina.next_page_number }}">Siguiente</a>{% endif %}
+    </div>
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="dg-vacio">
+    <i class="bi bi-people" aria-hidden="true"></i>
+    <p class="fw-semibold mb-1">No hay pacientes{% if q %} que coincidan con «{{ q }}»{% endif %}</p>
+    <p class="small text-muted mb-3">{% if q %}Revisa cómo se escribe o busca por el teléfono.{% else %}Registra el primero para empezar.{% endif %}</p>
+    <a class="btn btn-primary" href="{% url 'pacientes:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

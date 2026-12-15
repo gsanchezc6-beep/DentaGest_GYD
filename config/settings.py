@@ -18,8 +18,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",  # búsqueda sin tildes (unaccent)
     "apps.cuentas",
     "apps.bitacora",
+    "apps.pacientes",
 ]
 
 MIDDLEWARE = [

@@ -68,7 +68,10 @@
         </ul>
       </div>
     </header>
-    <main class="dg-pagina">{% block contenido %}{% endblock %}</main>
+    <main class="dg-pagina">
+      {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show" role="status">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>{% endfor %}
+      {% block contenido %}{% endblock %}
+    </main>
   </div>
 </div>
 <script>
