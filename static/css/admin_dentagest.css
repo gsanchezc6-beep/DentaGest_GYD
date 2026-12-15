@@ -1,0 +1,53 @@
+/* Admin de Django con la paleta de DentaGest (tema claro fijo). */
+:root {
+  color-scheme: light;
+  --primary: #0a6aa8;
+  --secondary: #17806d;
+  --accent: #4bf5db;
+  --primary-fg: #fff;
+  --body-fg: #1e405b;
+  --body-bg: #fff;
+  --body-quiet-color: #4a6478;
+  --header-color: #4a6478;
+  --header-branding-color: #1e405b;
+  --header-bg: #fff;
+  --header-link-color: #0a6aa8;
+  --breadcrumbs-fg: #4a6478;
+  --breadcrumbs-link-fg: #17806d;
+  --breadcrumbs-bg: #e8f8f6;
+  --link-fg: #17806d;
+  --link-hover-color: #0a6aa8;
+  --link-selected-fg: #0a6aa8;
+  --hairline-color: #e3eef0;
+  --border-color: #d6e4e7;
+  --selected-bg: #e8f8f6;
+  --selected-row: #f2fbf9;
+  --button-bg: #17806d;
+  --button-hover-bg: #0a6aa8;
+  --default-button-bg: #0a6aa8;
+  --default-button-hover-bg: #17806d;
+  --object-tools-bg: #4a6478;
+  --object-tools-hover-bg: #1e405b;
+  --darkened-bg: #f6fafb;
+  --font-family-primary: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+#header { border-bottom: 1px solid var(--hairline-color); box-shadow: 0 .25rem 1rem rgba(30, 64, 91, .06); align-items: center; }
+#branding { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.dg-admin-marca { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+#site-name a.dg-admin-marca:link, #site-name a.dg-admin-marca:visited { color: var(--header-branding-color); }
+.dg-admin-marca span { font-size: 1.25rem; font-weight: 700; }
+.dg-admin-marca b { color: #2ab097; }
+.dg-admin-marca small { font-size: .8rem; font-weight: 400; color: var(--body-quiet-color); border-left: 1px solid var(--border-color); padding-left: .6rem; }
+.dg-admin-volver {
+  display: inline-block; padding: .45rem .9rem; border-radius: .6rem; font-weight: 600; font-size: .85rem;
+  color: #fff !important; text-decoration: none;
+  background: linear-gradient(90deg, #0a6aa8, #17806d);
+}
+.dg-admin-volver:hover { filter: brightness(1.08); }
+#user-tools { color: var(--header-color); }
+#user-tools a { border-bottom-color: transparent; }
+
+.module h2, .module caption, .inline-group h2 { background: linear-gradient(90deg, #0a6aa8, #17806d); }
+div.breadcrumbs { border-bottom: 1px solid var(--hairline-color); }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: .5rem; }.module caption, .module h2, .inline-group h2 { --header-link-color: #fff; color: #fff; }

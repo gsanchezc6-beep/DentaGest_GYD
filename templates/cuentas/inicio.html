@@ -1,10 +1,11 @@
 {% extends "app_base.html" %}
 {% block titulo %}Inicio · DentaGest{% endblock %}
+{% block modulo %}Inicio{% endblock %}
 {% block contenido %}
 <div class="dg-saludo d-flex flex-wrap align-items-end gap-3 mb-4">
   <div class="me-auto">
     <p class="dg-fecha mb-1"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i><span>{{ hoy|date:"l j \d\e F"|capfirst }}</span> · <span id="dg-reloj"></span></p>
-    <h1 class="h3 fw-bold mb-0"><span id="dg-saludo">Hola</span>, {{ user.first_name|default:user.get_username }}</h1>
+    <h2 class="h3 fw-bold mb-0"><span id="dg-saludo">Hola</span>, {{ user.first_name|default:user.get_username }}</h2>
   </div>
   {% if rol == ODONTOLOGA %}
   <div class="d-flex flex-wrap gap-2">
@@ -71,8 +72,8 @@
   <div class="row g-3">
     {% for m in menu %}{% if m.seccion %}
     <div class="col-sm-6 col-xl-3">
-      <div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-{{ m.icono }}" aria-hidden="true"></i></span>
-        <div><p class="dg-indicador-titulo mb-1">{{ m.nombre }}</p><span class="dg-pronto">Próximamente</span></div></div>
+      <div class="dg-indicador position-relative"><span class="dg-indicador-icono azul"><i class="bi bi-{{ m.icono }}" aria-hidden="true"></i></span>
+        <div><p class="dg-indicador-titulo mb-1">{% if m.url %}<a href="{{ m.url }}" class="stretched-link">{{ m.nombre }}</a>{% else %}{{ m.nombre }}{% endif %}</p>{% if not m.url %}<span class="dg-pronto">Próximamente</span>{% endif %}</div></div>
     </div>
     {% endif %}{% endfor %}
   </div>

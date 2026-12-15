@@ -9,6 +9,7 @@
 |---|---|
 | `config/` | Configuración (lee `.env`) y rutas |
 | `apps/cuentas/` | Usuario personalizado, roles, acceso y recuperación de contraseña |
+| `apps/bitacora/` | Registro de solo inserción (RF-10), consulta con filtros y señales de roles y permisos |
 | `apps/<módulo>/` | Un módulo por incremento: pacientes, servicios, agenda, cobros, reportes, clínica, bitácora |
 | `templates/`, `static/` | `app_base.html` (barra lateral y superior), pantallas y estilos (`static/css/dentagest.css`) |
 | `prototipo/` | Plugin de Figma del prototipo validado (no es lógica de negocio) |
@@ -30,3 +31,6 @@ El esquema lo crean las migraciones de Django. Fuera del repositorio, en `F:\Pro
 | 2026-12-15 | Logo oficial (`static/img/logo-completo.png`, `logo-icono.png`, favicon). La paleta de la interfaz sale del logo: marino #1e405b, menta #2ab097, azul #0a6aa8 y menta oscuro #17806d para botones con contraste AA. |
 | 2026-12-15 | Esquema propio `dentagest` en lugar de `public` y rol `dentagest_app` (dueño de la base, sin superusuario) para la aplicación. `search_path` por configuración; la base de pruebas crea el esquema al conectarse (`apps/cuentas/apps.py`). |
 | 2026-12-15 | Estructura general: barra lateral según rol (`MODULOS` en `apps/cuentas/roles.py`). Módulos aún no hechos se muestran como «Próximamente». JS mínimo: Bootstrap (menú móvil y desplegable) y saludo/reloj. |
+| 2026-12-15 | Bitácora adelantada (RF-10): solo inserción en tres capas (modelo, trigger de PostgreSQL contra UPDATE/DELETE/TRUNCATE y admin solo lectura). Único permiso `bitacora.ver_bitacora`. Los cambios de roles y permisos se registran solos con señales. Límite conocido: el dueño de la base podría quitar el trigger; se mitigará con un rol de solo inserción al desplegar. |
+| 2026-12-15 | /admin solo para superusuarios (enlace «Administración» en la barra lateral). En el admin nunca se registran pacientes, citas, cobros ni historia clínica, porque el superusuario salta los permisos (RF-01, LOPDP). |
+| 2026-12-15 | Barra lateral plegable también en escritorio; el estado se guarda en `localStorage` del navegador. |

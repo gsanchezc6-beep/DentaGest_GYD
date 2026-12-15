@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import include, path
 
 from apps.cuentas.views import RecuperarClaveView, inicio
 
@@ -13,5 +13,6 @@ urlpatterns = [
     path("recuperar-clave/enviado/", auth_views.PasswordResetDoneView.as_view(template_name="cuentas/recuperar_clave_enviado.html"), name="password_reset_done"),
     path("recuperar-clave/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(template_name="cuentas/recuperar_clave_nueva.html"), name="password_reset_confirm"),
     path("recuperar-clave/listo/", auth_views.PasswordResetCompleteView.as_view(template_name="cuentas/recuperar_clave_listo.html"), name="password_reset_complete"),
+    path("bitacora/", include("apps.bitacora.urls")),
     path("admin/", admin.site.urls),
 ]

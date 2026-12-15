@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 {% block principal %}
-<div class="dg-app">
+<div class="dg-app" id="dg-app">
+  {# Aplica el estado guardado antes de pintar, para que la barra no "parpadee" al cargar. #}
+  <script>if (localStorage.getItem("dg-lateral") === "oculta") document.getElementById("dg-app").classList.add("dg-lateral-oculta");</script>
   {# Barra lateral: fija en escritorio, panel deslizable (offcanvas) en móvil #}
   <aside class="offcanvas-lg offcanvas-start dg-lateral" tabindex="-1" id="dg-menu" aria-labelledby="dg-menu-titulo">
     <div class="offcanvas-header dg-lateral-cabecera">
@@ -32,14 +34,24 @@
           {% endfor %}
         </ul>
       {% endfor %}
+      {% if user.is_superuser %}
+      <div class="dg-lateral-seccion">Sistema</div>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</a>
+        </li>
+      </ul>
+      {% endif %}
     </nav>
   </aside>
 
   <div class="dg-contenido">
     <header class="dg-superior">
-      <button class="btn dg-icono-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#dg-menu" aria-controls="dg-menu" aria-label="Abrir menú">
-        <i class="bi bi-list fs-4" aria-hidden="true"></i>
+      {# Un solo botón: en escritorio pliega la barra; en móvil abre el panel lateral. #}
+      <button class="dg-hamburguesa" type="button" id="dg-plegar" aria-controls="dg-menu" aria-expanded="false" aria-label="Mostrar menú">
+        <span></span><span></span><span></span>
       </button>
+      <h1 class="dg-superior-titulo">{% block modulo %}DentaGest{% endblock %}</h1>
       <div class="ms-auto dropdown">
         <button class="btn dg-usuario dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
           <span class="dg-avatar" aria-hidden="true">{{ user.first_name|default:user.get_username|first|upper }}</span>
@@ -59,4 +71,31 @@
     <main class="dg-pagina">{% block contenido %}{% endblock %}</main>
   </div>
 </div>
+<script>
+  // Botón de menú: en escritorio oculta/muestra la barra y recuerda la elección; en móvil abre el panel.
+  document.addEventListener("DOMContentLoaded", function () {
+    var app = document.getElementById("dg-app"), menu = document.getElementById("dg-menu"),
+        boton = document.getElementById("dg-plegar"), escritorio = window.matchMedia("(min-width: 992px)");
+    function abierto() {
+      return escritorio.matches ? !app.classList.contains("dg-lateral-oculta") : menu.classList.contains("show");
+    }
+    function reflejar() {
+      boton.setAttribute("aria-expanded", abierto());
+      boton.setAttribute("aria-label", abierto() ? "Ocultar menú" : "Mostrar menú");
+    }
+    boton.addEventListener("click", function () {
+      if (escritorio.matches) {
+        var oculta = app.classList.toggle("dg-lateral-oculta");
+        localStorage.setItem("dg-lateral", oculta ? "oculta" : "visible");
+        reflejar();
+      } else {
+        bootstrap.Offcanvas.getOrCreateInstance(menu).toggle();
+      }
+    });
+    menu.addEventListener("shown.bs.offcanvas", reflejar);
+    menu.addEventListener("hidden.bs.offcanvas", reflejar);
+    escritorio.addEventListener("change", reflejar);
+    reflejar();
+  });
+</script>
 {% endblock %}

@@ -135,11 +135,12 @@ body { background: var(--dg-menta-claro); }
 .dg-pronto { display: inline-block; margin-left: auto; font-size: .65rem; font-weight: 600; color: var(--dg-menta-oscuro); background: var(--dg-menta-claro); border-radius: 1rem; padding: .1rem .5rem; white-space: nowrap; }
 
 .dg-contenido { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.dg-superior { display: flex; align-items: center; gap: .5rem; padding: .75rem 1.5rem; background: rgba(255, 255, 255, .8); backdrop-filter: blur(8px); border-bottom: 1px solid #e3eef0; position: sticky; top: 0; z-index: 10; }
+.dg-superior { display: flex; align-items: center; gap: .85rem; padding: .7rem clamp(1rem, 3vw, 2.5rem); min-height: 64px; background: rgba(255, 255, 255, .8); backdrop-filter: blur(8px); border-bottom: 1px solid #e3eef0; position: sticky; top: 0; z-index: 10; }
 .dg-icono-btn { color: var(--dg-marino); }
 .dg-usuario { display: flex; align-items: center; gap: .5rem; color: var(--dg-marino); font-weight: 500; }
 .dg-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: linear-gradient(135deg, var(--dg-azul), var(--dg-menta)); }
-.dg-pagina { padding: 1.75rem 1.5rem 3rem; max-width: 1280px; width: 100%; }
+/* Contenido fluido y centrado: crece al ocultar la barra, sin quedar pegado a la izquierda. */
+.dg-pagina { padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem; width: 100%; max-width: 1440px; margin-inline: auto; }
 @media (max-width: 575.98px) { .dg-pagina { padding: 1.25rem 1rem 2rem; } .dg-superior { padding: .6rem 1rem; } }
 
 .dg-fecha { color: #4a6478; font-size: .9rem; }
@@ -166,3 +167,37 @@ body { background: var(--dg-menta-claro); }
 
 .dg-pagina > * { animation: dg-aparecer .4s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .dg-pagina > *, .dg-indicador { animation: none; transition: none; } }
+/* Barra lateral plegable en escritorio: se desliza y el contenido ocupa el espacio de forma suave. */
+@media (min-width: 992px) {
+  .dg-lateral { transition: margin-left .3s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s linear 0s; }
+  .dg-lateral-oculta .dg-lateral { margin-left: -264px; opacity: 0; visibility: hidden; transition: margin-left .3s cubic-bezier(.4, 0, .2, 1), opacity .2s ease, visibility 0s linear .3s; }
+}
+
+/* Botón de menú (hamburguesa) y título del módulo en la barra superior */
+.dg-hamburguesa {
+  width: 42px; height: 42px; flex-shrink: 0; border: 0; border-radius: .75rem; background: transparent;
+  display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 5px; padding: 0 11px;
+  transition: background-color .2s;
+}
+.dg-hamburguesa:hover { background: rgba(42, 176, 151, .12); }
+.dg-hamburguesa:focus-visible { outline: 2px solid var(--dg-menta); outline-offset: 2px; }
+.dg-hamburguesa span { display: block; height: 2px; border-radius: 2px; background: var(--dg-marino); transition: width .3s cubic-bezier(.4, 0, .2, 1); }
+.dg-hamburguesa span:nth-child(1) { width: 20px; }
+.dg-hamburguesa span:nth-child(2) { width: 14px; background: var(--dg-menta-oscuro); }
+.dg-hamburguesa span:nth-child(3) { width: 20px; }
+.dg-hamburguesa[aria-expanded="false"] span:nth-child(1) { width: 14px; }
+.dg-hamburguesa[aria-expanded="false"] span:nth-child(2) { width: 20px; }
+.dg-hamburguesa[aria-expanded="false"] span:nth-child(3) { width: 10px; }
+.dg-superior-titulo { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--dg-marino); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { .dg-lateral, .dg-hamburguesa span { transition: none !important; } }
+
+/* Bitácora */
+.dg-tabla { margin: 0; }
+.dg-tabla th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #4a6478; background: #f6fafb; white-space: nowrap; }
+.dg-tabla td { vertical-align: top; }
+.dg-accion { font-size: .7rem; font-weight: 600; border-radius: 1rem; padding: .15rem .55rem; white-space: nowrap; }
+.dg-accion.crear { background: rgba(42, 176, 151, .14); color: var(--dg-menta-oscuro); }
+.dg-accion.modificar { background: rgba(12, 128, 201, .12); color: var(--dg-azul); }
+.dg-accion.eliminar { background: rgba(220, 53, 69, .12); color: #b02a37; }
+.dg-accion.acceso_temporal { background: rgba(255, 193, 7, .18); color: #8a6100; }

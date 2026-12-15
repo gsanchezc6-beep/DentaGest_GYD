@@ -19,7 +19,15 @@
 | RF-05 / P-02 Inicio con citas de hoy y recordatorios de mañana | `views.inicio`, `templates/cuentas/inicio.html` (vacío hasta tener agenda) | `test_inicio_odontologa`, `test_modulos_no_implementados_marcados_proximamente`, `test_inicio_muestra_fecha_en_espanol` |
 | RNF-01 Menú usable en teléfono | Barra lateral `offcanvas-lg` | `test_barra_lateral_y_menu_movil` + revisión manual a 375 px |
 | RNF-03 Base con rol sin privilegios y esquema propio | `DATABASES.OPTIONS`, `apps/cuentas/apps.py` | `test_tablas_en_esquema_propio`, `test_conexion_no_es_superusuario` |
+| RF-10 Bitácora con usuario, fecha y hora, módulo y acción | `apps/bitacora` (`RegistroBitacora`, `services.registrar`) | `test_registrar_guarda_usuario_fecha_modulo_y_accion`, `test_accion_invalida_se_rechaza`, `test_borrar_usuario_no_toca_la_bitacora` |
+| RF-10 Nadie puede modificarla ni eliminarla | `save`/`delete`/QuerySet bloqueados, trigger en PostgreSQL (migración `0002_solo_insercion`), admin solo lectura, sin permisos de cambio | `test_no_se_puede_modificar`, `test_no_se_puede_eliminar`, `test_no_se_puede_modificar_ni_borrar_en_lote`, `test_la_base_rechaza_update_y_delete_directos`, `test_sin_permisos_de_agregar_cambiar_o_borrar`, `test_admin_bitacora_solo_lectura` |
+| RF-10 Registra cambios de roles y permisos | `apps/bitacora/signals.py`, `UsuarioActualMiddleware` | `test_registra_asignacion_y_retiro_de_rol`, `test_registra_permiso_directo`, `test_registra_permisos_de_un_rol` |
+| RF-10 La consultan la odontóloga y quien tenga «ver bitácora» | `bitacora.views.lista`, `services.puede_ver`, menú por permiso | `test_odontologa_ve_la_bitacora`, `test_administrador_sin_permiso_no_la_ve`, `test_administrador_con_permiso_la_ve`, `test_sin_sesion_redirige_al_login`, `test_filtra_por_modulo`, `test_fecha_mal_escrita_no_rompe_la_consulta`, `test_bitacora_en_menu_solo_con_permiso` |
+| RF-01/LOPDP Admin sin datos clínicos; enlace solo para superusuarios | `cuentas/admin.py`, `app_base.html` | `test_admin_sin_modelos_clinicos`, `test_enlace_admin_solo_para_superusuario` |
+| RNF-01 Barra lateral plegable en escritorio | `app_base.html` (`localStorage`) | `test_un_solo_boton_de_menu_para_escritorio_y_movil`, `test_nombre_del_modulo_en_la_barra_superior` + revisión manual |
+| RNF-01 /admin siempre en tema claro, con la marca y «Volver a DentaGest» | `templates/admin/`, `admin_dentagest.css` | `test_admin_tema_claro_y_volver_a_dentagest` |
 
+Pruebas de bitácora en `apps/bitacora/tests/test_bitacora.py`.
 Pruebas de inicio en `apps/cuentas/tests/test_inicio.py` y de esquema en `apps/cuentas/tests/test_esquema.py`.
 Pruebas de recuperación en `apps/cuentas/tests/test_recuperar_clave.py`.
 

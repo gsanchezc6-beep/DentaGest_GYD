@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+
+{# Sin dark_mode.css ni theme.js: siempre tema claro con la paleta de DentaGest. #}
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}
+<link rel="icon" href="{% static 'favicon.ico' %}" sizes="any">
+<link rel="stylesheet" href="{% static 'css/admin_dentagest.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="dg-admin-marca">
+    <img src="{% static 'img/logo-icono.png' %}" alt="" width="36" height="36">
+    <span>Denta<b>Gest</b></span>
+    <small>Administración del sistema</small>
+  </a>
+</div>
+<a href="/" class="dg-admin-volver">&larr; Volver a DentaGest</a>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

@@ -91,8 +91,34 @@ def test_inicio_muestra_fecha_en_espanol(client, odontologa):
     assert date_format(timezone.localdate(), "l j \\d\\e F").lower() in html.lower()
 
 
-def test_barra_lateral_y_menu_movil(client, odontologa):
+def test_enlace_admin_solo_para_superusuario(client, administrador):
+    client.force_login(administrador)
+    assert reverse("admin:index") not in client.get(reverse("inicio")).content.decode()
+    administrador.is_superuser = administrador.is_staff = True
+    administrador.save()
+    assert reverse("admin:index") in client.get(reverse("inicio")).content.decode()
+
+
+def test_un_solo_boton_de_menu_para_escritorio_y_movil(client, odontologa):
     client.force_login(odontologa)
     html = client.get(reverse("inicio")).content.decode()
+    assert html.count('aria-controls="dg-menu"') == 1
+    assert 'id="dg-plegar"' in html and "localStorage" in html
     assert 'id="dg-menu"' in html  # barra lateral (offcanvas en móvil)
-    assert 'data-bs-target="#dg-menu"' in html
+
+
+def test_nombre_del_modulo_en_la_barra_superior(client, odontologa):
+    client.force_login(odontologa)
+    html = client.get(reverse("inicio")).content.decode()
+    assert '<h1 class="dg-superior-titulo">Inicio</h1>' in html
+
+
+def test_admin_tema_claro_y_volver_a_dentagest(client, administrador):
+    administrador.is_superuser = administrador.is_staff = True
+    administrador.save()
+    client.force_login(administrador)
+    html = client.get(reverse("admin:index")).content.decode()
+    assert "dark_mode.css" not in html  # siempre tema claro, aunque Windows esté en oscuro
+    assert "Volver a DentaGest" in html and 'href="/"' in html
+    assert "logo-icono.png" in html
+    assert "theme-toggle" not in html  # sin selector de tema oscuro

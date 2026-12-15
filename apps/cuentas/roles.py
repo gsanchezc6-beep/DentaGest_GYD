@@ -4,19 +4,20 @@ from django.urls import reverse
 ODONTOLOGA = "Odontóloga"
 ADMINISTRADOR = "Administrador"
 
-# Módulos del menú: (nombre, icono de Bootstrap Icons, sección, roles, nombre de URL o None si aún no existe).
+# Módulos del menú: (nombre, icono de Bootstrap Icons, sección, roles, nombre de URL o None si aún no existe,
+#                    permiso que también lo muestra a otros roles).
 # RF-01: el Administrador solo ve configuración; la historia clínica no va aquí (se abre desde la ficha del paciente).
 MODULOS = [
-    ("Inicio", "house", None, {ODONTOLOGA, ADMINISTRADOR, None}, "inicio"),
-    ("Agenda", "calendar-week", "Consultorio", {ODONTOLOGA}, None),
-    ("Pacientes", "people", "Consultorio", {ODONTOLOGA}, None),
-    ("Cobros", "cash-coin", "Consultorio", {ODONTOLOGA}, None),
-    ("Reportes", "bar-chart-line", "Consultorio", {ODONTOLOGA}, None),
-    ("Bitácora", "journal-text", "Consultorio", {ODONTOLOGA}, None),
-    ("Usuarios", "person-gear", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None),
-    ("Servicios", "clipboard2-pulse", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None),
-    ("Horarios", "clock", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None),
-    ("Promociones", "tag", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None),
+    ("Inicio", "house", None, {ODONTOLOGA, ADMINISTRADOR, None}, "inicio", None),
+    ("Agenda", "calendar-week", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Pacientes", "people", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Cobros", "cash-coin", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Reportes", "bar-chart-line", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Usuarios", "person-gear", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Servicios", "clipboard2-pulse", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Horarios", "clock", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Promociones", "tag", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Bitácora", "journal-text", "Control", {ODONTOLOGA}, "bitacora:lista", "bitacora.ver_bitacora"),
 ]
 
 
@@ -34,6 +35,6 @@ def menu_para(usuario):
     rol = rol_de(usuario)
     return [
         {"nombre": n, "icono": i, "seccion": s, "url": reverse(u) if u else None}
-        for n, i, s, roles, u in MODULOS
-        if rol in roles
+        for n, i, s, roles, u, permiso in MODULOS
+        if rol in roles or (permiso and usuario.has_perm(permiso))
     ]

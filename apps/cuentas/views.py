@@ -13,15 +13,17 @@ from .roles import ADMINISTRADOR, ODONTOLOGA, menu_para, rol_de
 VENTANA_SEGUNDOS = 3600
 
 
+def contexto_app(request):
+    """Lo que necesita app_base.html (menú y rol) en cualquier pantalla con barra lateral."""
+    return {"rol": rol_de(request.user), "menu": menu_para(request.user), "ODONTOLOGA": ODONTOLOGA, "ADMINISTRADOR": ADMINISTRADOR}
+
+
 @login_required
 def inicio(request):
     """P-02. Citas y cobros aún no existen: la vista muestra estados vacíos hasta esos incrementos."""
     hoy = timezone.localdate()
     contexto = {
-        "rol": rol_de(request.user),
-        "ODONTOLOGA": ODONTOLOGA,
-        "ADMINISTRADOR": ADMINISTRADOR,
-        "menu": menu_para(request.user),
+        **contexto_app(request),
         "hoy": hoy,
         "manana": hoy + datetime.timedelta(days=1),
         "citas_hoy": [],
