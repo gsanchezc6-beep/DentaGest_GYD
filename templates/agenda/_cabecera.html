@@ -1,0 +1,12 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Navegar">
+    <a class="btn btn-outline-secondary" href="?fecha={{ anterior|date:'Y-m-d' }}" aria-label="{{ etiqueta_anterior }}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <a class="btn btn-outline-secondary" href="?">Hoy</a>
+    <a class="btn btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}" aria-label="{{ etiqueta_siguiente }}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+  </div>
+  <nav class="btn-group" aria-label="Vista">
+    <a class="btn btn-outline-secondary{% if vista == 'dia' %} active" aria-current="page{% endif %}" href="{% url 'agenda:dia' %}?fecha={{ fecha_ref|date:'Y-m-d' }}">Día</a>
+    <a class="btn btn-outline-secondary{% if vista == 'semana' %} active" aria-current="page{% endif %}" href="{% url 'agenda:semana' %}?fecha={{ fecha_ref|date:'Y-m-d' }}">Semana</a>
+  </nav>
+  <a class="btn btn-primary ms-auto" href="{% url 'agenda:nueva' %}{% if vista == 'dia' %}?fecha={{ fecha_ref|date:'Y-m-d' }}{% endif %}"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nueva cita</a>
+</div>

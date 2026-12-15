@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block titulo %}Agenda semanal · DentaGest{% endblock %}
+{% block modulo %}Agenda{% endblock %}
+{% block contenido %}
+{% include "agenda/_cabecera.html" with vista="semana" fecha_ref=lunes etiqueta_anterior="Semana anterior" etiqueta_siguiente="Semana siguiente" %}
+<h2 class="h4 fw-bold mb-3">Semana del {{ lunes|date:"j \d\e F \d\e Y" }}</h2>
+<div class="dg-semana" style="--dias: {{ dias|length }}">
+  {% for d in dias %}
+  <section class="dg-panel dg-semana-dia{% if d.fecha == hoy %} hoy{% endif %}" aria-label="{{ d.nombre }} {{ d.fecha|date:'j' }}">
+    <a class="dg-semana-cabecera" href="{% url 'agenda:dia' %}?fecha={{ d.fecha|date:'Y-m-d' }}"><span class="fw-bold">{{ d.nombre }}</span> <span class="text-muted">{{ d.fecha|date:"j/m" }}</span></a>
+    {% for c in d.citas %}
+    <a class="dg-semana-cita {{ c.estado }}" href="{% url 'agenda:dia' %}?fecha={{ d.fecha|date:'Y-m-d' }}">
+      <span class="fw-semibold">{{ c.inicio|time:"H:i" }}</span> {{ c.paciente.nombres }}<br><span class="small text-muted">{{ c.servicio.nombre }} · {{ c.get_estado_display }}</span>
+    </a>
+    {% empty %}
+    <p class="small text-muted px-2 py-3 mb-0 text-center">Sin citas</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

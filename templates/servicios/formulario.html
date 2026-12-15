@@ -1,0 +1,77 @@
+{% extends "app_base.html" %}{% load l10n %}
+{% block titulo %}{% if servicio %}Editar servicio{% else %}Nuevo servicio{% endif %} · DentaGest{% endblock %}
+{% block modulo %}Servicios{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta" class="mb-2"><a href="{% url 'servicios:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a servicios</a></nav>
+<h2 class="h4 fw-bold mb-3">{% if servicio %}Editar «{{ servicio.nombre }}»{% else %}Nuevo servicio{% endif %}</h2>
+{% if servicio %}
+<div class="dg-panel p-3 mb-3 dg-cambiar-servicio">
+  <label class="form-label small fw-semibold mb-1" for="dg-cambiar-servicio"><i class="bi bi-arrow-left-right me-1" aria-hidden="true"></i>Editar otro servicio</label>
+  <select class="form-select" id="dg-cambiar-servicio" data-buscable data-navegar data-placeholder="Escribe el servicio que quieres editar">
+    {% for s in todos %}<option value="{% url 'servicios:editar' s.pk %}"{% if s.pk == servicio.pk %} selected{% endif %}>{{ s.nombre }}{% if not s.activo %} (inactivo){% endif %}</option>{% endfor %}
+  </select>
+</div>
+{% endif %}
+
+<form method="post" novalidate>{% csrf_token %}
+  <section class="dg-panel p-3 p-md-4 mb-3">
+    <div class="row g-3">
+      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.nombre %}</div>
+      <fieldset class="col-12">
+        <legend class="form-label fs-6 mb-2">{{ form.tipo_precio.label|capfirst }} <span class="text-danger" aria-hidden="true">*</span></legend>
+        <div class="d-flex flex-wrap gap-3">
+          {% for r in form.tipo_precio %}
+          <div class="form-check">{{ r.tag }}<label class="form-check-label" for="{{ r.id_for_label }}">{{ r.choice_label }}</label></div>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="col-sm-6" id="dg-precio">
+        <label for="{{ form.precio.id_for_label }}" class="form-label">Precio (USD) <span class="text-danger" aria-hidden="true">*</span></label>
+        <div class="input-group has-validation">
+          <span class="input-group-text">$</span>
+          <input type="number" name="precio" id="{{ form.precio.id_for_label }}" value="{{ form.precio.value|default_if_none:''|unlocalize }}" step="0.01" min="0.01" inputmode="decimal" class="form-control{% if form.precio.errors %} is-invalid{% endif %}">
+          {% for e in form.precio.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-text" id="dg-precio-ayuda">Precio que se sugiere al cobrar.</div>
+      </div>
+      <div class="col-sm-6">
+        <label for="{{ form.duracion_minutos.id_for_label }}" class="form-label">{{ form.duracion_minutos.label|capfirst }} <span class="text-danger" aria-hidden="true">*</span></label>
+        <input type="number" name="duracion_minutos" id="{{ form.duracion_minutos.id_for_label }}" value="{{ form.duracion_minutos.value|default_if_none:'' }}" min="5" max="480" step="5" class="form-control{% if form.duracion_minutos.errors %} is-invalid{% endif %}">
+        {% for e in form.duracion_minutos.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        <div class="form-text">{{ form.duracion_minutos.help_text }}</div>
+      </div>
+      <div class="col-12" id="dg-elegible">
+        <div class="form-check">
+          <input class="form-check-input{% if form.elegible_descuento.errors %} is-invalid{% endif %}" type="checkbox" name="elegible_descuento" id="{{ form.elegible_descuento.id_for_label }}"{% if form.elegible_descuento.value %} checked{% endif %}>
+          <label class="form-check-label" for="{{ form.elegible_descuento.id_for_label }}">{{ form.elegible_descuento.label|capfirst }}</label>
+          {% for e in form.elegible_descuento.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-text">Cuenta para el descuento cuando la visita suma 50 USD o más. No aplica a servicios con precio «desde».</div>
+      </div>
+    </div>
+  </section>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% if servicio %}Guardar cambios{% else %}Crear servicio{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'servicios:lista' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Ajusta el formulario al tipo de precio. El servidor valida igual.
+  (function () {
+    var radios = document.querySelectorAll('input[name="tipo_precio"]'), precio = document.getElementById("dg-precio"),
+        ayuda = document.getElementById("dg-precio-ayuda"), elegible = document.getElementById("{{ form.elegible_descuento.id_for_label }}");
+    function actualizar() {
+      var tipo = (document.querySelector('input[name="tipo_precio"]:checked') || {}).value;
+      precio.hidden = tipo === "valoracion";
+      ayuda.textContent = tipo === "desde" ? "Precio mínimo; se puede subir al cobrar." : "Precio que se sugiere al cobrar.";
+      elegible.disabled = tipo === "desde";
+      if (tipo === "desde") elegible.checked = false;
+    }
+    radios.forEach(function (r) { r.addEventListener("change", actualizar); });
+    actualizar();
+  })();
+</script>
+{% endblock %}

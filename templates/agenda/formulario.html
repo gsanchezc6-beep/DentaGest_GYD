@@ -1,0 +1,38 @@
+{% extends "app_base.html" %}
+{% block titulo %}{% if cita %}Reprogramar cita{% else %}Nueva cita{% endif %} · DentaGest{% endblock %}
+{% block modulo %}Agenda{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta" class="mb-2"><a href="{% url 'agenda:dia' %}{% if form.fecha.value %}?fecha={{ form.fecha.value|date:'Y-m-d'|default:form.fecha.value }}{% endif %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a la agenda</a></nav>
+<h2 class="h4 fw-bold mb-3">{% if cita %}Reprogramar la cita de {{ cita.paciente.nombres }}{% else %}Nueva cita{% endif %}</h2>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <section class="dg-panel p-3 p-md-4 mb-3">
+    <div class="row g-3">
+      {% for campo in form %}
+      <div class="{% if campo.name == 'paciente' or campo.name == 'servicio' %}col-md-6{% else %}col-sm-4{% endif %}">
+        <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }} <span class="text-danger" aria-hidden="true">*</span></label>
+        <div class="{% if campo.errors %}dg-invalido{% endif %}">{{ campo }}</div>
+        {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        {% if campo.name == "duracion_minutos" %}<div class="form-text">Se propone la del servicio; puedes cambiarla.</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% if cita %}Guardar cambios{% else %}Agendar cita{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'agenda:dia' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Al elegir un servicio, propone su duración.
+  (function () {
+    var servicio = document.getElementById("{{ form.servicio.id_for_label }}"), duracion = document.getElementById("{{ form.duracion_minutos.id_for_label }}");
+    servicio.addEventListener("change", function () {
+      var o = servicio.selectedOptions[0];
+      if (o && o.dataset.duracion) duracion.value = o.dataset.duracion;
+    });
+  })();
+</script>
+{% endblock %}

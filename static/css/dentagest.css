@@ -35,11 +35,16 @@ body { background: var(--dg-menta-claro); }
   --bs-btn-active-border-color: transparent;
   --bs-btn-disabled-bg: var(--dg-menta-oscuro);
   background-image: linear-gradient(90deg, var(--dg-azul), var(--dg-menta-oscuro));
-  font-weight: 600;
-  padding: .7rem 1rem;
   transition: filter .2s, transform .2s;
 }
 .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* Todos los botones con el mismo alto, peso y alineación (primario junto a "Cancelar" no se descuadra). */
+.btn { --bs-btn-padding-y: .6rem; --bs-btn-padding-x: 1.1rem; --bs-btn-font-weight: 600; --bs-btn-border-radius: .65rem; --bs-btn-border-width: 1px;
+  display: inline-flex; align-items: center; justify-content: center; gap: .1rem; line-height: 1.25; }
+.btn-sm { --bs-btn-padding-y: .35rem; --bs-btn-padding-x: .75rem; --bs-btn-border-radius: .5rem; }
+.btn-outline-secondary { --bs-btn-color: #3d566a; --bs-btn-border-color: #c3d3dc; --bs-btn-bg: #fff; --bs-btn-hover-color: var(--dg-marino); --bs-btn-hover-bg: #eef6f8; --bs-btn-hover-border-color: #9bb3c2; --bs-btn-active-color: var(--dg-marino); --bs-btn-active-bg: #e3eff2; --bs-btn-active-border-color: #9bb3c2; }
+.btn-primary { border: 1px solid transparent; }
 
 .form-control:focus {
   border-color: var(--dg-menta);
@@ -206,3 +211,43 @@ body { background: var(--dg-menta-claro); }
 .dg-btn-pronto:hover, .dg-btn-pronto:focus-visible { border-color: var(--dg-menta-oscuro); color: #3d566a; }
 .dg-enlace-fila { color: var(--dg-marino); text-decoration: none; }
 .dg-enlace-fila:hover, .dg-enlace-fila:focus-visible { color: var(--dg-menta-oscuro); text-decoration: underline; }
+
+/* Formularios renderizados por Django: marca de error sin tocar el widget */
+.dg-invalido .form-control, .dg-invalido .form-select { border-color: var(--bs-form-invalid-border-color, #dc3545); }
+.dg-invalido ~ .invalid-feedback { display: block; }
+
+/* Agenda */
+.dg-citas { display: flex; flex-direction: column; }
+.dg-cita { display: flex; gap: 1rem; align-items: flex-start; padding: .9rem 1.1rem; border-bottom: 1px solid #eef4f5; border-left: 4px solid var(--dg-azul); }
+.dg-cita:last-child { border-bottom: 0; }
+.dg-cita.atendida { border-left-color: var(--dg-menta-oscuro); }
+.dg-cita.cancelada, .dg-cita.inasistencia { border-left-color: #9bb3c2; background: #fafcfd; }
+.dg-cita.cancelada .fw-semibold { text-decoration: line-through; color: #5b7183; }
+.dg-cita-hora { display: flex; flex-direction: column; min-width: 3.2rem; line-height: 1.2; }
+.dg-cita-acciones { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; max-width: 50%; }
+.dg-cita-acciones form { margin: 0; }
+@media (max-width: 575.98px) { .dg-cita { flex-wrap: wrap; } .dg-cita-acciones { max-width: 100%; width: 100%; justify-content: flex-start; } }
+.min-w-0 { min-width: 0; }
+.dg-estado { font-size: .7rem; font-weight: 600; border-radius: 1rem; padding: .12rem .55rem; background: rgba(10, 106, 168, .12); color: #0a5a8e; }
+.dg-estado.atendida { background: rgba(42, 176, 151, .16); color: #11695a; }
+.dg-estado.cancelada, .dg-estado.inasistencia { background: #eef2f5; color: #4a6478; }
+.btn-outline-danger { --bs-btn-color: #b02a37; --bs-btn-border-color: #e3a5ab; --bs-btn-hover-bg: #b02a37; --bs-btn-hover-border-color: #b02a37; }
+.dg-semana { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.dg-semana-dia { overflow: hidden; display: flex; flex-direction: column; }
+.dg-semana-dia.hoy { outline: 2px solid var(--dg-menta); }
+.dg-semana-cabecera { display: block; padding: .6rem .8rem; background: #f6fafb; border-bottom: 1px solid #eef4f5; color: var(--dg-marino); text-decoration: none; }
+.dg-semana-cita { display: block; margin: .4rem .5rem 0; padding: .45rem .6rem; border-radius: .6rem; background: rgba(10, 106, 168, .08); border-left: 3px solid var(--dg-azul); color: var(--dg-marino); text-decoration: none; font-size: .85rem; }
+.dg-semana-cita:last-child { margin-bottom: .5rem; }
+.dg-semana-cita.atendida { background: rgba(42, 176, 151, .12); border-left-color: var(--dg-menta-oscuro); }
+.dg-semana-cita.cancelada, .dg-semana-cita.inasistencia { background: #f3f6f8; border-left-color: #9bb3c2; }
+@media (min-width: 1200px) { .dg-semana { grid-template-columns: repeat(var(--dias, 6), minmax(0, 1fr)); } }
+
+/* Lista con búsqueda (static/js/buscador.js) */
+.dg-buscador { position: relative; }
+.dg-buscador-cuadro { padding-right: 2.2rem; background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%235b7183' viewBox='0 0 16 16'%3e%3cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3e%3c/svg%3e") no-repeat right .8rem center / 1rem; }
+.dg-buscador-lista { position: absolute; z-index: 1050; left: 0; right: 0; top: calc(100% + 4px); max-height: 16rem; overflow-y: auto; margin: 0; padding: .3rem; list-style: none; background: #fff; border: 1px solid #cfe0e6; border-radius: .65rem; box-shadow: 0 .5rem 1.5rem rgba(30, 64, 91, .14); }
+.dg-buscador-lista [role=option] { padding: .5rem .7rem; border-radius: .45rem; cursor: pointer; }
+.dg-buscador-lista [role=option]:hover, .dg-buscador-lista [role=option].activa { background: rgba(42, 176, 151, .14); }
+.dg-buscador-lista [role=option].elegida { font-weight: 600; color: var(--dg-menta-oscuro); }
+.dg-buscador-nada { padding: .5rem .7rem; color: #5b7183; font-size: .875rem; }
+.dg-total { color: var(--dg-marino); } .dg-resumen { position: sticky; top: 1rem; }

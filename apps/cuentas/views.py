@@ -20,15 +20,26 @@ def contexto_app(request):
 
 @login_required
 def inicio(request):
-    """P-02. Citas y cobros aún no existen: la vista muestra estados vacíos hasta esos incrementos."""
+    """P-02. Las citas solo se consultan para la odontóloga (RF-01). Cobros aún no existe."""
     hoy = timezone.localdate()
-    contexto = {
-        **contexto_app(request),
-        "hoy": hoy,
-        "manana": hoy + datetime.timedelta(days=1),
-        "citas_hoy": [],
-        "citas_manana": [],
-    }
+    contexto = {**contexto_app(request), "hoy": hoy, "manana": hoy + datetime.timedelta(days=1), "citas_hoy": [], "citas_manana": []}
+    if contexto["rol"] == ODONTOLOGA:
+        from apps.agenda.models import Cita
+
+        def del_dia(fecha):
+            inicio = timezone.make_aware(datetime.datetime.combine(fecha, datetime.time.min))
+            return list(Cita.objects.filter(inicio__gte=inicio, inicio__lt=inicio + datetime.timedelta(days=1))
+                        .exclude(estado=Cita.CANCELADA).select_related("paciente", "servicio"))
+
+        from apps.cobros.views import total_del_dia
+
+        contexto["ingresos_hoy"] = total_del_dia(hoy)
+        contexto["citas_hoy"], contexto["citas_manana"] = del_dia(hoy), del_dia(hoy + datetime.timedelta(days=1))
+        contexto["atendidas_hoy"] = sum(c.estado == Cita.ATENDIDA for c in contexto["citas_hoy"])
+        contexto["pendientes_hoy"] = sum(c.estado == Cita.PROGRAMADA for c in contexto["citas_hoy"])
+        contexto["inasistencias_mes"] = Cita.objects.filter(
+            estado=Cita.INASISTENCIA, inicio__gte=timezone.make_aware(datetime.datetime.combine(hoy.replace(day=1), datetime.time.min)),
+            inicio__lt=timezone.make_aware(datetime.datetime.combine(hoy + datetime.timedelta(days=1), datetime.time.min))).count()
     return render(request, "cuentas/inicio.html", contexto)
 
 

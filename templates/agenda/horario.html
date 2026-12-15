@@ -1,0 +1,38 @@
+{% extends "app_base.html" %}
+{% block titulo %}Horarios · DentaGest{% endblock %}
+{% block modulo %}Horarios{% endblock %}
+{% block contenido %}
+<p class="text-muted mb-3">Horario de atención del consultorio. Solo se pueden agendar citas dentro de estas horas.</p>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="dg-panel mb-3">
+    <div class="table-responsive">
+      <table class="table dg-tabla align-middle mb-0">
+        <thead><tr><th scope="col">Día</th><th scope="col">Abierto</th><th scope="col">Mañana</th><th scope="col">Tarde (opcional)</th></tr></thead>
+        <tbody>
+          {% for f in forms %}
+          <tr>
+            <th scope="row">{{ f.instance }}</th>
+            <td><div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" name="{{ f.abierto.html_name }}" id="{{ f.abierto.id_for_label }}"{% if f.abierto.value %} checked{% endif %} aria-label="{{ f.instance }} abierto"></div></td>
+            <td class="text-nowrap">
+              <input type="time" class="form-control d-inline-block w-auto" name="{{ f.manana_inicio.html_name }}" value="{{ f.manana_inicio.value|time:'H:i'|default:f.manana_inicio.value|default_if_none:'' }}" aria-label="{{ f.instance }}: abre">
+              –
+              <input type="time" class="form-control d-inline-block w-auto" name="{{ f.manana_fin.html_name }}" value="{{ f.manana_fin.value|time:'H:i'|default:f.manana_fin.value|default_if_none:'' }}" aria-label="{{ f.instance }}: cierra para almorzar">
+            </td>
+            <td class="text-nowrap">
+              <input type="time" class="form-control d-inline-block w-auto" name="{{ f.tarde_inicio.html_name }}" value="{{ f.tarde_inicio.value|time:'H:i'|default:f.tarde_inicio.value|default_if_none:'' }}" aria-label="{{ f.instance }}: vuelve a abrir">
+              –
+              <input type="time" class="form-control d-inline-block w-auto" name="{{ f.tarde_fin.html_name }}" value="{{ f.tarde_fin.value|time:'H:i'|default:f.tarde_fin.value|default_if_none:'' }}" aria-label="{{ f.instance }}: cierra">
+            </td>
+          </tr>
+          {% if f.non_field_errors %}<tr><td colspan="4" class="text-danger small border-0 pt-0"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ f.instance }}: {{ f.non_field_errors|join:" " }}</td></tr>{% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Guardar horario</button>
+    <a class="btn btn-outline-secondary" href="{% url 'inicio' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

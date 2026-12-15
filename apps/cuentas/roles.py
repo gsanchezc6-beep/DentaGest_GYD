@@ -9,13 +9,13 @@ ADMINISTRADOR = "Administrador"
 # RF-01: el Administrador solo ve configuración; la historia clínica no va aquí (se abre desde la ficha del paciente).
 MODULOS = [
     ("Inicio", "house", None, {ODONTOLOGA, ADMINISTRADOR, None}, "inicio", None),
-    ("Agenda", "calendar-week", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Agenda", "calendar-week", "Consultorio", {ODONTOLOGA}, "agenda:dia", None),
     ("Pacientes", "people", "Consultorio", {ODONTOLOGA}, "pacientes:lista", None),
-    ("Cobros", "cash-coin", "Consultorio", {ODONTOLOGA}, None, None),
+    ("Cobros", "cash-coin", "Consultorio", {ODONTOLOGA}, "cobros:lista", None),
     ("Reportes", "bar-chart-line", "Consultorio", {ODONTOLOGA}, None, None),
     ("Usuarios", "person-gear", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
-    ("Servicios", "clipboard2-pulse", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
-    ("Horarios", "clock", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
+    ("Servicios", "clipboard2-pulse", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, "servicios:lista", None),
+    ("Horarios", "clock", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, "agenda:horario", None),
     ("Promociones", "tag", "Configuración", {ODONTOLOGA, ADMINISTRADOR}, None, None),
     ("Bitácora", "journal-text", "Control", {ODONTOLOGA}, "bitacora:lista", "bitacora.ver_bitacora"),
 ]

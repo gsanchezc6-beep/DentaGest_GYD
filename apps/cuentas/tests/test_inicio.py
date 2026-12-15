@@ -53,7 +53,7 @@ def test_historia_clinica_no_esta_en_el_menu(odontologa):
 def test_modulos_no_implementados_marcados_proximamente(odontologa):
     menu = {m["nombre"]: m for m in menu_para(odontologa)}
     assert menu["Inicio"]["url"] == reverse("inicio")
-    assert menu["Agenda"]["url"] is None
+    assert menu["Reportes"]["url"] is None  # módulo aún no implementado
 
 
 # --- Pantalla de inicio ---
@@ -132,8 +132,6 @@ def test_permisos_en_espanol():
     assert not Permission.objects.filter(name__startswith="Can ").exists()
 
 
-def test_nueva_cita_marcada_como_proximamente(client, odontologa):
+def test_nueva_cita_enlaza_a_la_agenda(client, odontologa):
     client.force_login(odontologa)
-    html = client.get(reverse("inicio")).content.decode()
-    inicio = html.index("Nueva cita")
-    assert 'aria-disabled="true"' in html[inicio - 300:inicio] and "Próximamente" in html[inicio:inicio + 80]
+    assert reverse("agenda:nueva") in client.get(reverse("inicio")).content.decode()

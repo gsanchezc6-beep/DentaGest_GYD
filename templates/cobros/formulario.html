@@ -1,0 +1,112 @@
+{% extends "app_base.html" %}
+{% block titulo %}Cobrar cita · DentaGest{% endblock %}
+{% block modulo %}Cobros{% endblock %}
+{% block contenido %}
+<nav aria-label="Ruta" class="mb-2"><a href="{{ volver }}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a la agenda</a></nav>
+<h2 class="h4 fw-bold mb-1">Cobrar a {{ cita.paciente.nombres }}</h2>
+<p class="text-muted mb-3"><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Cita del {{ cita.inicio|date:"l j \d\e F" }}, {{ cita.inicio|time:"H:i" }} · Pago en efectivo, antes de la atención</p>
+
+<form method="post" novalidate id="dg-cobro">{% csrf_token %}
+  {{ lineas.management_form }}
+  {% if lineas.non_form_errors %}<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ lineas.non_form_errors|join:" " }}</div>{% endif %}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-servicios">
+        <h3 class="h6 fw-bold mb-3" id="t-servicios">Servicios de esta visita</h3>
+        <div id="dg-lineas" class="d-grid gap-3">
+          {% for f in lineas %}{% include "cobros/_linea.html" %}{% endfor %}
+        </div>
+        <template id="dg-linea-vacia">{% include "cobros/_linea.html" with f=lineas.empty_form %}</template>
+        <button type="button" class="btn btn-outline-secondary mt-3" id="dg-agregar"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar servicio</button>
+      </section>
+      {% if sesiones.fields.sesiones.queryset %}
+      <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-sesiones">
+        <h3 class="h6 fw-bold mb-1" id="t-sesiones">¿Tratamiento de varias sesiones?</h3>
+        <p class="small text-muted">Se paga una vez, al inicio. Marca las próximas citas que cubre este pago; ya no se podrán cobrar aparte.</p>
+        {% for e in sesiones.sesiones.errors %}<div class="text-danger small mb-2">{{ e }}</div>{% endfor %}
+        {% for c in sesiones.fields.sesiones.queryset %}
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="sesiones" value="{{ c.pk }}" id="ses-{{ c.pk }}"{% if c.pk|stringformat:"s" in sesiones.sesiones.value %} checked{% endif %}>
+          <label class="form-check-label" for="ses-{{ c.pk }}">{{ c.inicio|date:"D j/m" }} {{ c.inicio|time:"H:i" }} · {{ c.servicio.nombre }}</label>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </div>
+    <div class="col-lg-4">
+      <section class="dg-panel p-3 dg-resumen" aria-labelledby="t-resumen" aria-live="polite">
+        <h3 class="h6 fw-bold mb-2" id="t-resumen">Resumen</h3>
+        <dl class="mb-2">
+          <div class="d-flex justify-content-between"><dt class="fw-normal">Subtotal</dt><dd class="mb-1" id="r-subtotal">$0,00</dd></div>
+          <div class="d-flex justify-content-between small text-muted"><dt class="fw-normal">Elegible para descuento</dt><dd class="mb-1" id="r-elegible">$0,00</dd></div>
+          <div class="d-flex justify-content-between"><dt class="fw-normal">Descuento 5 %</dt><dd class="mb-1" id="r-descuento">$0,00</dd></div>
+          <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-2"><dt>Total a cobrar</dt><dd class="mb-0" id="r-total">$0,00</dd></div>
+        </dl>
+        <p class="small text-muted mb-3" id="r-nota">El 5 % se aplica cuando los servicios elegibles suman ${{ minimo|floatformat:2 }} o más.</p>
+        <button class="btn btn-primary w-100"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Registrar cobro en efectivo</button>
+        <a class="btn btn-outline-secondary w-100 mt-2" href="{{ volver }}">Cancelar</a>
+      </section>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Calcula el total en pantalla; el servidor vuelve a calcularlo al guardar (RF-11).
+  (function () {
+    var form = document.getElementById("dg-cobro"), cont = document.getElementById("dg-lineas"), total = document.getElementById("id_lineas-TOTAL_FORMS");
+    var dinero = function (v) { return "$" + v.toFixed(2).replace(".", ","); };
+    var redondear = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
+
+    function prepararFila(fila) {
+      var sel = fila.querySelector("select"), precio = fila.querySelector("[name$='-precio']"), ayuda = fila.querySelector(".dg-linea-ayuda");
+      function segunServicio(inicial) {
+        var o = sel.selectedOptions[0], tipo = o && o.dataset.tipo, base = o && o.dataset.precio;
+        precio.readOnly = tipo === "fijo";
+        precio.min = tipo === "desde" ? base : "0.01";
+        if (tipo === "fijo" || (tipo === "desde" && !inicial)) precio.value = base;
+        if (tipo === "valoracion" && !inicial) precio.value = "";
+        ayuda.textContent = tipo === "fijo" ? "Precio de catálogo." : tipo === "desde" ? "Mínimo $" + base.replace(".", ",") + "; puedes subirlo." : tipo === "valoracion" ? "Por valoración: escribe el monto." : "";
+        calcular();
+      }
+      sel.addEventListener("change", function () { segunServicio(false); });
+      var quitar = fila.querySelector(".dg-quitar");
+      quitar.addEventListener("click", function () {
+        fila.querySelector("[name$='-DELETE']").checked = true;
+        fila.hidden = true;
+        calcular();
+      });
+      segunServicio(true);
+    }
+
+    function calcular() {
+      var subtotal = 0, elegible = 0;
+      cont.querySelectorAll(".dg-linea:not([hidden])").forEach(function (fila) {
+        var o = fila.querySelector("select").selectedOptions[0];
+        var importe = (parseFloat(fila.querySelector("[name$='-precio']").value) || 0) * (parseInt(fila.querySelector("[name$='-cantidad']").value, 10) || 0);
+        subtotal += importe;
+        if (o && o.dataset.elegible === "1") elegible += importe;
+      });
+      subtotal = redondear(subtotal); elegible = redondear(elegible);
+      var descuento = elegible >= {{ minimo }} ? redondear(elegible * 0.05) : 0;
+      document.getElementById("r-subtotal").textContent = dinero(subtotal);
+      document.getElementById("r-elegible").textContent = dinero(elegible);
+      document.getElementById("r-descuento").textContent = descuento ? "−" + dinero(descuento) : dinero(0);
+      document.getElementById("r-total").textContent = dinero(subtotal - descuento);
+    }
+
+    document.getElementById("dg-agregar").addEventListener("click", function () {
+      var n = parseInt(total.value, 10);
+      var html = document.getElementById("dg-linea-vacia").innerHTML.replace(/__prefix__/g, n);
+      cont.insertAdjacentHTML("beforeend", html);
+      total.value = n + 1;
+      var fila = cont.lastElementChild;
+      window.dgBuscable(fila.querySelector("select"));
+      prepararFila(fila);
+      fila.querySelector(".dg-buscador-cuadro").focus();
+    });
+    cont.querySelectorAll(".dg-linea").forEach(prepararFila);
+    form.addEventListener("input", calcular);
+  })();
+</script>
+{% endblock %}

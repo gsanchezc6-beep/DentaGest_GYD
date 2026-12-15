@@ -1,0 +1,69 @@
+{% extends "app_base.html" %}
+{% block titulo %}Agenda · DentaGest{% endblock %}
+{% block modulo %}Agenda{% endblock %}
+{% block contenido %}
+{% include "agenda/_cabecera.html" with vista="dia" fecha_ref=fecha etiqueta_anterior="Día anterior" etiqueta_siguiente="Día siguiente" %}
+<h2 class="h4 fw-bold mb-1">{{ nombre_dia }} {{ fecha|date:"j \d\e F \d\e Y" }}{% if es_hoy %} <span class="dg-pronto align-middle">Hoy</span>{% endif %}</h2>
+<p class="text-muted small mb-3"><i class="bi bi-clock me-1" aria-hidden="true"></i>{% if horario %}Atención: {% for i, f in horario %}{{ i|time:"H:i" }}–{{ f|time:"H:i" }}{% if not forloop.last %} y {% endif %}{% endfor %}{% else %}Cerrado según el horario configurado{% endif %}</p>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="dg-panel">
+      {% if citas %}
+      <ul class="list-unstyled mb-0 dg-citas">
+        {% for c in citas %}
+        <li class="dg-cita {{ c.estado }}">
+          <div class="dg-cita-hora"><span class="fw-bold">{{ c.inicio|time:"H:i" }}</span><span class="small text-muted">{{ c.fin|time:"H:i" }}</span></div>
+          <div class="flex-grow-1 min-w-0">
+            <p class="fw-semibold mb-0 text-truncate">{{ c.paciente.nombres }}</p>
+            <p class="small text-muted mb-1">{{ c.servicio.nombre }} · {{ c.duracion_minutos }} min{% if c.sin_cita %} · sin cita{% endif %}</p>
+            <span class="dg-estado {{ c.estado }}">{{ c.get_estado_display }}</span>
+            {% if c.cobro %}<span class="dg-estado atendida"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Pagado ${{ c.cobro.total|floatformat:2 }}</span>{% endif %}
+          </div>
+          <div class="dg-cita-acciones">
+            {% if c.estado == "programada" and not c.cobro %}
+              <a class="btn btn-sm btn-primary" href="{% url 'cobros:nuevo' c.pk %}"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Cobrar</a>
+            {% endif %}
+            {% if c.estado == "programada" %}
+              <form method="post" action="{% url 'agenda:estado' c.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="atendida"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Atendida</button></form>
+              <form method="post" action="{% url 'agenda:estado' c.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="inasistencia"><button class="btn btn-sm btn-outline-secondary">No asistió</button></form>
+            {% endif %}
+            {% if c.reprogramable %}
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'agenda:editar' c.pk %}"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Reprogramar</a>
+              <form method="post" action="{% url 'agenda:estado' c.pk %}" onsubmit="return confirm('¿Cancelar la cita de {{ c.paciente.nombres|escapejs }}?');">{% csrf_token %}<input type="hidden" name="estado" value="cancelada"><button class="btn btn-sm btn-outline-danger">Cancelar</button></form>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dg-vacio">
+        <i class="bi bi-calendar2-week" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">No hay citas este día</p>
+        <p class="small text-muted mb-3">Agenda una cita o, si alguien llega sin cita, regístralo en «Atender sin cita».</p>
+        <a class="btn btn-primary" href="{% url 'agenda:nueva' %}?fecha={{ fecha|date:'Y-m-d' }}"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nueva cita</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <section class="dg-panel p-3" aria-labelledby="t-sin-cita">
+      <h3 class="h6 fw-bold mb-1" id="t-sin-cita"><i class="bi bi-person-walking me-1" aria-hidden="true"></i>Atender sin cita</h3>
+      <p class="small text-muted">Empieza ahora, si el horario está libre.</p>
+      <form method="post" action="{% url 'agenda:sin_cita' %}" class="d-grid gap-2">{% csrf_token %}
+        <label class="form-label small mb-0" for="sc-paciente">Paciente</label>
+        <select class="form-select" name="paciente" id="sc-paciente" required data-buscable data-placeholder="Escribe el nombre del paciente">
+          <option value="">Elige un paciente</option>
+          {% for p in form_sin_cita.fields.paciente.queryset %}<option value="{{ p.pk }}">{{ p.nombres }}</option>{% endfor %}
+        </select>
+        <label class="form-label small mb-0" for="sc-servicio">Servicio</label>
+        <select class="form-select" name="servicio" id="sc-servicio" required data-buscable data-placeholder="Escribe el servicio">
+          <option value="">Elige un servicio</option>
+          {% for s in form_sin_cita.fields.servicio.queryset %}<option value="{{ s.pk }}">{{ s.nombre }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-primary mt-1">Registrar atención</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

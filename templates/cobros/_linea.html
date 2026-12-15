@@ -1,0 +1,23 @@
+<div class="dg-linea row g-2 align-items-start"{% if f.DELETE.value %} hidden{% endif %}>
+  {% for e in f.non_field_errors %}<div class="col-12 text-danger small">{{ e }}</div>{% endfor %}
+  <div class="col-12 col-md-6">
+    <label class="form-label small mb-1" for="{{ f.servicio.id_for_label }}">Servicio</label>
+    <div class="{% if f.servicio.errors %}dg-invalido{% endif %}">{{ f.servicio }}</div>
+    {% for e in f.servicio.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-4 col-md-2">
+    <label class="form-label small mb-1" for="{{ f.cantidad.id_for_label }}">Cantidad</label>
+    <div class="{% if f.cantidad.errors %}dg-invalido{% endif %}">{{ f.cantidad }}</div>
+    {% for e in f.cantidad.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-8 col-md-3">
+    <label class="form-label small mb-1" for="{{ f.precio.id_for_label }}">Precio unitario</label>
+    <div class="input-group{% if f.precio.errors %} dg-invalido{% endif %}"><span class="input-group-text">$</span>{{ f.precio }}</div>
+    {% for e in f.precio.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    <div class="form-text dg-linea-ayuda"></div>
+  </div>
+  <div class="col-12 col-md-1 d-flex align-items-md-end justify-content-end pt-md-4">
+    <span class="d-none">{{ f.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger dg-quitar mt-md-2" aria-label="Quitar este servicio"><i class="bi bi-trash" aria-hidden="true"></i><span class="d-md-none ms-1">Quitar</span></button>
+  </div>
+</div>

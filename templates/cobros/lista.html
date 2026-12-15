@@ -1,0 +1,51 @@
+{% extends "app_base.html" %}
+{% block titulo %}Cobros · DentaGest{% endblock %}
+{% block modulo %}Cobros{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Navegar por día">
+    <a class="btn btn-outline-secondary" href="?fecha={{ anterior|date:'Y-m-d' }}" aria-label="Día anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+    <a class="btn btn-outline-secondary" href="?">Hoy</a>
+    <a class="btn btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}" aria-label="Día siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+  </div>
+  <a class="btn btn-outline-primary ms-auto" href="{% url 'agenda:dia' %}?fecha={{ fecha|date:'Y-m-d' }}"><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>Cobrar desde la agenda</a>
+</div>
+<h2 class="h4 fw-bold mb-3">Cobros del {{ fecha|date:"l j \d\e F \d\e Y" }}{% if es_hoy %} <span class="dg-pronto align-middle">Hoy</span>{% endif %}</h2>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="dg-panel">
+      {% if cobros %}
+      <ul class="list-unstyled mb-0 dg-citas">
+        {% for c in cobros %}
+        <li class="dg-cita atendida">
+          <div class="dg-cita-hora"><span class="fw-bold">{{ c.fecha|time:"H:i" }}</span></div>
+          <div class="flex-grow-1 min-w-0">
+            <p class="fw-semibold mb-0 text-truncate">{{ c.paciente.nombres }}</p>
+            <p class="small text-muted mb-0">{% for l in c.lineas.all %}{{ l.servicio.nombre }}{% if l.cantidad > 1 %} ×{{ l.cantidad }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if c.citas.all|length > 1 %} · cubre {{ c.citas.all|length }} sesiones{% endif %}</p>
+          </div>
+          <div class="text-end">
+            <p class="fw-bold mb-0">${{ c.total|floatformat:2 }}</p>
+            {% if c.descuento %}<p class="small text-muted mb-0">desc. 5 %: ${{ c.descuento|floatformat:2 }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dg-vacio">
+        <i class="bi bi-cash-coin" aria-hidden="true"></i>
+        <p class="fw-semibold mb-1">No hay cobros este día</p>
+        <p class="small text-muted mb-0">Para cobrar, abre la agenda y pulsa «Cobrar» en la cita, antes de atender.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <section class="dg-panel p-3" aria-labelledby="t-total">
+      <h3 class="h6 fw-bold mb-1" id="t-total">Total en efectivo del día</h3>
+      <p class="display-6 fw-bold mb-1 dg-total">${{ total|floatformat:2 }}</p>
+      <p class="small text-muted mb-0">{{ cobros|length }} cobro{{ cobros|length|pluralize }}. El sistema no emite facturas.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

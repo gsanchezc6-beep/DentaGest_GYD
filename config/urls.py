@@ -15,5 +15,8 @@ urlpatterns = [
     path("recuperar-clave/listo/", auth_views.PasswordResetCompleteView.as_view(template_name="cuentas/recuperar_clave_listo.html"), name="password_reset_complete"),
     path("bitacora/", include("apps.bitacora.urls")),
     path("pacientes/", include("apps.pacientes.urls")),
+    path("servicios/", include("apps.servicios.urls")),
+    path("agenda/", include("apps.agenda.urls")),
+    path("cobros/", include("apps.cobros.urls")),
     path("admin/", admin.site.urls),
 ]

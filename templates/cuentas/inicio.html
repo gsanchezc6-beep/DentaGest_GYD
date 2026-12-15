@@ -11,7 +11,7 @@
   <div class="d-flex flex-wrap gap-2">
     
     <a class="btn btn-primary" href="{% url 'pacientes:nuevo' %}"><i class="bi bi-person-plus me-1" aria-hidden="true"></i>Nuevo paciente</a>
-    <span class="btn dg-btn-pronto" role="button" aria-disabled="true" tabindex="0" title="La agenda llega en el próximo incremento"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nueva cita <span class="dg-pronto ms-1">Próximamente</span></span>
+    <a class="btn btn-outline-primary" href="{% url 'agenda:nueva' %}"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Nueva cita</a>
   </div>
   {% endif %}
 </div>
@@ -20,7 +20,7 @@
 <section class="row g-3 mb-4" aria-label="Resumen del día">
   <div class="col-6 col-xl-3">
     <div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
-      <div><p class="dg-indicador-titulo">Citas de hoy</p><p class="dg-indicador-valor">{{ citas_hoy|length }}</p><p class="dg-indicador-nota">Atendidas 0 · Pendientes 0</p></div></div>
+      <div><p class="dg-indicador-titulo">Citas de hoy</p><p class="dg-indicador-valor">{{ citas_hoy|length }}</p><p class="dg-indicador-nota">Atendidas {{ atendidas_hoy|default:0 }} · Pendientes {{ pendientes_hoy|default:0 }}</p></div></div>
   </div>
   <div class="col-6 col-xl-3">
     <div class="dg-indicador"><span class="dg-indicador-icono menta"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
@@ -28,11 +28,11 @@
   </div>
   <div class="col-6 col-xl-3">
     <div class="dg-indicador"><span class="dg-indicador-icono marino"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
-      <div><p class="dg-indicador-titulo">Ingresos de hoy</p><p class="dg-indicador-valor">$0,00</p><p class="dg-indicador-nota">Solo efectivo, antes de la atención</p></div></div>
+      <div><p class="dg-indicador-titulo">Ingresos de hoy</p><p class="dg-indicador-valor">${{ ingresos_hoy|default:0|floatformat:2 }}</p><p class="dg-indicador-nota">Solo efectivo, antes de la atención</p></div></div>
   </div>
   <div class="col-6 col-xl-3">
     <div class="dg-indicador"><span class="dg-indicador-icono turquesa"><i class="bi bi-person-x" aria-hidden="true"></i></span>
-      <div><p class="dg-indicador-titulo">Inasistencias del mes</p><p class="dg-indicador-valor">0</p><p class="dg-indicador-nota">{{ hoy|date:"F Y"|capfirst }}</p></div></div>
+      <div><p class="dg-indicador-titulo">Inasistencias del mes</p><p class="dg-indicador-valor">{{ inasistencias_mes|default:0 }}</p><p class="dg-indicador-nota">{{ hoy|date:"F Y"|capfirst }}</p></div></div>
   </div>
 </section>
 
@@ -41,14 +41,25 @@
     <div class="dg-panel h-100">
       <div class="dg-panel-cabecera">
         <h2 class="h6 mb-0" id="titulo-hoy">Citas de hoy</h2>
-        <span class="small text-muted">{{ hoy|date:"j/m/Y" }}</span>
+        <a class="small" href="{% url 'agenda:dia' %}">Ver agenda</a>
       </div>
+      {% if citas_hoy %}
+      <ul class="list-unstyled mb-0 dg-citas">
+        {% for c in citas_hoy %}
+        <li class="dg-cita {{ c.estado }}">
+          <div class="dg-cita-hora"><span class="fw-bold">{{ c.inicio|time:"H:i" }}</span><span class="small text-muted">{{ c.fin|time:"H:i" }}</span></div>
+          <div class="flex-grow-1 min-w-0"><p class="fw-semibold mb-0 text-truncate">{{ c.paciente.nombres }}</p><p class="small text-muted mb-0">{{ c.servicio.nombre }}</p></div>
+          <span class="dg-estado {{ c.estado }}">{{ c.get_estado_display }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
       <div class="dg-vacio">
         <i class="bi bi-calendar2-heart" aria-hidden="true"></i>
-        <p class="fw-semibold mb-1">Aún no hay citas para hoy</p>
-        <p class="small text-muted mb-0">Cuando esté lista la agenda verás aquí cada cita con su hora, paciente, servicio, estado y pago.</p>
-        <span class="dg-pronto mt-2">Próximamente: Agenda</span>
+        <p class="fw-semibold mb-1">No hay citas para hoy</p>
+        <p class="small text-muted mb-0">Las citas que agendes para hoy aparecerán aquí con su hora, servicio y estado.</p>
       </div>
+      {% endif %}
     </div>
   </section>
   <section class="col-lg-5" aria-labelledby="titulo-manana">
@@ -57,12 +68,23 @@
         <h2 class="h6 mb-0" id="titulo-manana">Recordatorios de mañana</h2>
         <span class="small text-muted">{{ manana|date:"l j"|capfirst }}</span>
       </div>
+      {% if citas_manana %}
+      <ul class="list-unstyled mb-0 dg-citas">
+        {% for c in citas_manana %}
+        <li class="dg-cita {{ c.estado }}">
+          <div class="dg-cita-hora"><span class="fw-bold">{{ c.inicio|time:"H:i" }}</span></div>
+          <div class="flex-grow-1 min-w-0"><p class="fw-semibold mb-0 text-truncate">{{ c.paciente.nombres }}</p><p class="small text-muted mb-0">{{ c.paciente.telefono }} · {{ c.servicio.nombre }}</p></div>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="small text-muted px-3 py-2 mb-0 border-top"><span class="dg-pronto me-1">Próximamente</span>Botón de WhatsApp con el mensaje listo y estado enviado o pendiente.</p>
+      {% else %}
       <div class="dg-vacio">
         <i class="bi bi-chat-heart" aria-hidden="true"></i>
-        <p class="fw-semibold mb-1">Sin recordatorios por enviar</p>
-        <p class="small text-muted mb-0">Cada cita de mañana tendrá un botón de WhatsApp con el mensaje listo, "Ver historial" y su estado enviado o pendiente.</p>
-        <span class="dg-pronto mt-2">Próximamente</span>
+        <p class="fw-semibold mb-1">No hay citas para mañana</p>
+        <p class="small text-muted mb-0">Aquí verás a quién recordarle su cita del día siguiente.</p>
       </div>
+      {% endif %}
     </div>
   </section>
 </div>

@@ -22,6 +22,9 @@ INSTALLED_APPS = [
     "apps.cuentas",
     "apps.bitacora",
     "apps.pacientes",
+    "apps.servicios",
+    "apps.agenda",
+    "apps.cobros",
 ]
 
 MIDDLEWARE = [
