@@ -323,3 +323,38 @@ label > .bi:first-child, .form-label > .bi:first-child { margin-right: .4em; }
 .dg-paleta-boton { align-self: flex-start; color: #fff; font-size: .8rem; font-weight: 600; padding: .2rem .7rem; border-radius: .45rem; }
 /* El atributo hidden gana a las utilidades de Bootstrap como .d-flex. */
 [hidden] { display: none !important; }
+/* Buscador: título de recientes y dato secundario (teléfono) a la derecha */
+.dg-buscador-titulo { padding: .35rem .7rem .2rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #5b7183; }
+.dg-buscador-lista [role=option] { display: flex; justify-content: space-between; gap: .75rem; }
+.dg-buscador-detalle { color: #5b7183; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }/* Pacientes: número de paso y selector de país del teléfono */
+.dg-paso-num { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-right: .5rem; border-radius: 50%; font-size: .8rem; color: #fff; background: var(--dg-menta-oscuro); }
+.dg-pais { flex: 0 0 auto; width: auto; max-width: 11rem; }/* Portal del paciente */
+.dg-portal-barra { background: #fff; border-bottom: 1px solid rgba(0,0,0,.08); }
+.dg-portal { max-width: 960px; }
+.dg-portal-fecha { min-width: 3.5rem; padding: .35rem; border-radius: .75rem; color: var(--dg-menta-oscuro); background: rgba(var(--dg-menta-rgb), .15); }
+.dg-terminos h2 { margin-top: 1rem; }
+/* Reportes: filtros, segmentos de pacientes y formato de impresión con membrete */
+.dg-pestanas-reportes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.dg-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
+.dg-filtros > div:not(.ms-auto) { min-width: 9rem; }
+.dg-indicador-extra { font-size: .9rem; font-weight: 600; color: var(--dg-menta-oscuro); }
+.badge[class*="dg-segmento-"] { font-weight: 600; font-size: .7rem; vertical-align: middle; }
+.dg-segmento-frecuente { background: var(--dg-menta-oscuro); }
+.dg-segmento-recurrente { background: var(--dg-azul); }
+.dg-segmento-ocasional { background: #8a9aa8; }
+.dg-segmento-nuevo { background: #f0ad4e; color: #3b2a00; }
+.dg-tendencia-sube { color: #198754; } .dg-tendencia-baja { color: #dc3545; }
+.dg-membrete { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  .dg-membrete { display: flex; align-items: center; gap: 1rem; padding-bottom: .75rem; margin-bottom: 1rem; border-bottom: 3px solid var(--dg-menta-oscuro); }
+  .dg-membrete p { margin: 0; }
+  .dg-membrete-marca { font-size: 1.25rem; font-weight: 700; color: var(--dg-menta-oscuro); }
+  .dg-membrete-titulo { font-weight: 600; }
+  .dg-membrete-periodo, .dg-membrete-pie { font-size: .8rem; color: #555; }
+  .dg-membrete-pie { text-align: right; }
+  .dg-barra-relleno, .dg-progreso span, .badge, .dg-indicador-icono { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.dg-bandera { margin-right: .35rem; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); vertical-align: -1px; }
+/* Tablas con muchas columnas: en pantallas medianas se desplazan a lo ancho en vez de aplastar el nombre */
+@media (min-width: 768px) { .dg-grid .dg-tabla-ancha { min-width: 46rem; } }

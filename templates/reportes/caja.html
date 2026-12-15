@@ -3,6 +3,7 @@
 {% block modulo %}Reportes{% endblock %}
 {% block contenido %}
 {% include "reportes/_pestanas.html" with activa="caja" %}
+{% include "reportes/_membrete.html" with titulo="Cierre de caja" %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 dg-no-imprimir">
   <div class="btn-group" role="group" aria-label="Navegar por día">
     <a class="btn btn-outline-secondary" href="?fecha={{ anterior|date:'Y-m-d' }}" aria-label="Día anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
@@ -10,7 +11,7 @@
     <a class="btn btn-outline-secondary" href="?fecha={{ siguiente|date:'Y-m-d' }}" aria-label="Día siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
   </div>
   <form method="get" class="d-flex gap-2"><label class="visually-hidden" for="f-fecha">Fecha</label><input type="date" id="f-fecha" name="fecha" class="form-control" value="{{ fecha|date:'Y-m-d' }}"><button class="btn btn-outline-primary">Ver</button></form>
-  <button type="button" class="btn btn-primary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir</button>
+  {% include "reportes/_acciones.html" %}
 </div>
 <h2 class="h4 fw-bold mb-3">Cierre de caja del {{ fecha|date:"l j \d\e F \d\e Y" }}</h2>
 

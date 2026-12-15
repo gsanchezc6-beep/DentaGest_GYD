@@ -10,7 +10,10 @@
     var vacia = select.querySelector('option[value=""]');
     var idCuadro = (select.id || "dg-buscable-" + n) + "-buscar", idLista = idCuadro + "-lista";
     var opciones = Array.prototype.filter.call(select.options, function (o) { return o.value; })
-      .map(function (o) { return { o: o, clave: normalizar(o.text) }; });
+      .map(function (o) { return { o: o, clave: normalizar(o.text + " " + (o.dataset.detalle || "") + " " + (o.dataset.detalle || "").replace(/\D/g, "")), reciente: o.dataset.reciente }; });
+    var recientes = opciones.filter(function (x) { return x.reciente !== undefined; })
+      .sort(function (a, b) { return a.reciente - b.reciente; });
+    var tituloRecientes = select.dataset.recientes;  // con lista vacía se ven solo estos, para no cargar la lista
     var activa = -1, visibles = [];
 
     envoltura.className = "dg-buscador";
@@ -58,18 +61,28 @@
     function mostrar() {
       var palabras = normalizar(cuadro.value.trim()).split(/\s+/).filter(Boolean);
       if (cuadro.value === textoElegido()) palabras = [];  // al volver al cuadro se ve la lista completa
-      visibles = opciones.filter(function (x) { return palabras.every(function (p) { return x.clave.indexOf(p) !== -1; }); });
+      var soloRecientes = !palabras.length && tituloRecientes && recientes.length;
+      visibles = soloRecientes ? recientes
+        : opciones.filter(function (x) { return palabras.every(function (p) { return x.clave.indexOf(p) !== -1; }); });
       lista.innerHTML = "";
+      if (soloRecientes) lista.insertAdjacentHTML("beforeend", '<li class="dg-buscador-titulo" role="presentation">' + tituloRecientes + "</li>");
       visibles.slice(0, MAX).forEach(function (x, i) {
         var li = document.createElement("li");
         li.id = idLista + "-" + i;
         li.setAttribute("role", "option");
         li.textContent = x.o.text;
+        if (x.o.dataset.detalle) {
+          var detalle = document.createElement("span");
+          detalle.className = "dg-buscador-detalle";
+          detalle.textContent = x.o.dataset.detalle;
+          li.appendChild(detalle);
+        }
         if (x.o.value === select.value) li.classList.add("elegida");
         li.addEventListener("mousedown", function (e) { e.preventDefault(); elegir(x.o); });
         lista.appendChild(li);
       });
       if (!visibles.length) lista.innerHTML = '<li class="dg-buscador-nada">Sin coincidencias</li>';
+      else if (soloRecientes) lista.insertAdjacentHTML("beforeend", '<li class="dg-buscador-nada">Escribe para buscar entre los ' + opciones.length + " (nombre o teléfono)</li>");
       else if (visibles.length > MAX) lista.insertAdjacentHTML("beforeend", '<li class="dg-buscador-nada">Hay ' + (visibles.length - MAX) + " más: escribe más letras</li>");
       lista.hidden = false;
       cuadro.setAttribute("aria-expanded", "true");

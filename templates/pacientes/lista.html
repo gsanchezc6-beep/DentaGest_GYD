@@ -1,4 +1,5 @@
 {% extends "app_base.html" %}
+{% load static %}
 {% block titulo %}Pacientes · {{ marca.nombre }}{% endblock %}
 {% block modulo %}Pacientes{% endblock %}
 {% block contenido %}
@@ -18,16 +19,16 @@
 <div class="dg-panel dg-grid">
   {% if p.pagina.object_list %}
   <div class="dg-grid-cuerpo">
-    <table class="table dg-tabla dg-tabla-tarjetas">
-      <colgroup><col><col style="width: 9rem"><col style="width: 9rem"><col style="width: 28%"><col style="width: 7.5rem"></colgroup>
+    <table class="table dg-tabla dg-tabla-tarjetas dg-tabla-ancha">
+      <colgroup><col><col style="width: 10.5rem"><col style="width: 8rem"><col style="width: 28%"><col style="width: 7.5rem"></colgroup>
       <thead><tr><th scope="col">Paciente</th><th scope="col">Teléfono</th><th scope="col">Edad</th><th scope="col">Representante</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
       <tbody>
         {% for pac in p.pagina %}
         <tr>
           <td data-label="Paciente" class="fw-semibold"><a href="{% url 'pacientes:editar' pac.pk %}" class="dg-enlace-fila">{{ pac.nombres }}</a>{% if pac.correo %}<span class="d-block small text-muted fw-normal">{{ pac.correo }}</span>{% endif %}</td>
-          <td data-label="Teléfono" class="text-nowrap">{{ pac.telefono }}</td>
+          <td data-label="Teléfono" class="text-nowrap">{% if pac.telefono %}{% with "img/banderas/"|add:pac.bandera|add:".svg" as ruta %}<img src="{% static ruta %}" alt="" width="18" height="12" class="dg-bandera">{% endwith %}{{ pac.telefono_legible }}{% else %}<span class="text-muted" title="Es menor: se llama a su representante">—</span>{% endif %}</td>
           <td data-label="Edad"><span class="text-nowrap">{{ pac.edad }} año{{ pac.edad|pluralize }}</span>{% if pac.es_menor %} <span class="dg-accion acceso_temporal">Menor</span>{% endif %}</td>
-          <td data-label="Representante" class="small">{% if pac.representante_nombres %}{{ pac.representante_nombres }} <span class="text-muted">({{ pac.representante_parentesco }})</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td data-label="Representante" class="small">{% if pac.representante_nombres %}{{ pac.representante_nombres }} <span class="text-muted">({{ pac.representante_parentesco }})</span><span class="d-block text-muted text-nowrap">{{ pac.representante_telefono_legible }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
           <td class="text-end dg-celda-acciones"><a class="btn btn-sm btn-outline-primary text-nowrap" href="{% url 'pacientes:editar' pac.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar<span class="visually-hidden"> {{ pac.nombres }}</span></a></td>
         </tr>
         {% endfor %}

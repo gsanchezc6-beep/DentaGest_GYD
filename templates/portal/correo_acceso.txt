@@ -1,0 +1,10 @@
+Hola, {{ paciente.nombres }}:
+
+El consultorio {{ consultorio }} te dio acceso a su portal de pacientes, donde puedes ver tus próximas citas.
+
+Usuario: {{ usuario }}
+Contraseña temporal: {{ clave }}
+
+La contraseña temporal vence en {{ horas }} horas. Al entrar por primera vez te pedirá crear una propia y aceptar los términos de protección de datos.
+
+Si no esperabas este correo, ignóralo o avisa al consultorio.

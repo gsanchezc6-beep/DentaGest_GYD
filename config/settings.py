@@ -1,7 +1,9 @@
 """Configuración de DentaGest. Valores sensibles desde variables de entorno (.env, fuera del repo)."""
 import os
+import re
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,6 +30,7 @@ INSTALLED_APPS = [
     "apps.reportes",
     "apps.usuarios",
     "apps.configuracion",
+    "apps.portal",
 ]
 
 MIDDLEWARE = [
@@ -38,6 +41,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "apps.bitacora.middleware.UsuarioActualMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.portal.middleware.PortalMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -62,6 +66,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DB_SCHEMA = os.environ.get("DB_SCHEMA", "dentagest")
+if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", DB_SCHEMA):  # va dentro de SQL (CREATE SCHEMA, search_path): solo un nombre simple
+    raise ImproperlyConfigured("DB_SCHEMA debe ser un nombre simple: minúsculas, números y guion bajo (por ejemplo dentagest).")
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",

@@ -1,0 +1,10 @@
+{# Formato de impresión de cada reporte: membrete con la marca, el reporte y el período; solo se ve al imprimir. #}
+<header class="dg-membrete">
+  <img src="{% include "_marca_logo.html" %}" alt="" width="56" height="56" class="dg-logo-icono">
+  <div class="me-auto">
+    <p class="dg-membrete-marca">{% include "_marca_nombre.html" %}</p>
+    <p class="dg-membrete-titulo">{{ titulo }}</p>
+    <p class="dg-membrete-periodo">Período: {{ periodo }}</p>
+  </div>
+  <p class="dg-membrete-pie">Generado el {% now "d/m/Y \a \l\a\s H:i" %}<br>por {{ request.user.get_full_name|default:request.user.get_username }}</p>
+</header>

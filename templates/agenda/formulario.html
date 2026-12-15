@@ -14,6 +14,7 @@
         <div class="{% if campo.errors %}dg-invalido{% endif %}">{{ campo }}</div>
         {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
         {% if campo.name == "duracion_minutos" %}<div class="form-text">Se propone la del servicio; puedes cambiarla.</div>{% endif %}
+        {% if campo.name == "hora" and propuesto %}<div class="form-text text-success"><i class="bi bi-magic me-1" aria-hidden="true"></i>Horario libre propuesto; puedes cambiarlo.</div>{% endif %}
       </div>
       {% endfor %}
     </div>

@@ -1,0 +1,25 @@
+{% extends "portal/base.html" %}
+{% block titulo %}Términos y protección de datos · {{ marca.nombre }}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<h1 class="h4 fw-bold mb-1">Términos y protección de tus datos</h1>
+{% if al_dia %}
+<p class="text-success"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Aceptaste la versión {{ acceso.terminos_version }} el {{ acceso.terminos_aceptados|date:"d/m/Y \a \l\a\s H:i" }}.</p>
+{% else %}
+<p class="text-muted">Antes de ver tus citas, lee y acepta cómo el consultorio trata tus datos.</p>
+{% endif %}
+<article class="dg-panel p-3 p-md-4 mb-3 dg-terminos">{% include "portal/_terminos.html" %}</article>
+{% if not al_dia %}
+<form method="post" class="dg-panel p-3">{% csrf_token %}
+  <div class="form-check mb-3">
+    <input class="form-check-input{% if error %} is-invalid{% endif %}" type="checkbox" name="acepto" id="acepto">
+    <label class="form-check-label" for="acepto">Leí y acepto los términos y el tratamiento de mis datos (versión {{ version }}).</label>
+    {% if error %}<div class="invalid-feedback">{{ error }}</div>{% endif %}
+  </div>
+  <button class="btn btn-primary">Aceptar y continuar</button>
+</form>
+{% else %}
+<a href="{% url 'portal:inicio' %}" class="small">Volver a mis citas</a>
+{% endif %}
+</div></div>
+{% endblock %}

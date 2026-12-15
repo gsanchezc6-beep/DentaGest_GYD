@@ -1,5 +1,8 @@
 """RF-02 Pacientes: registrar, editar y buscar. RNF-03: consentimiento. RF-10: queda en la bitácora. RF-01: solo la odontóloga."""
 import datetime
+import re
+
+from django.core.exceptions import ValidationError
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -54,7 +57,7 @@ def _datos(**cambios):
 
 
 def _paciente(**cambios):
-    valores = {"nombres": "Carlos Mendoza", "telefono": "0987654321", "fecha_nacimiento": _hace(40),
+    valores = {"nombres": "Carlos Mendoza", "telefono": "+593987654321", "fecha_nacimiento": _hace(40),
                "consentimiento_fecha": timezone.now()}
     valores.update(cambios)
     return Paciente.objects.create(**valores)
@@ -83,7 +86,7 @@ def test_registrar_paciente_adulto(cliente):
     r = cliente.post(reverse("pacientes:nuevo"), _datos())
     assert r.status_code == 302
     p = Paciente.objects.get()
-    assert p.nombres == "María José Vera Alava" and p.telefono == "0991234567"
+    assert p.nombres == "María José Vera Alava" and p.telefono == "+593991234567"  # formato internacional (pedido 2026-12-15)
     assert p.consentimiento_fecha is not None
 
 
@@ -101,7 +104,7 @@ def test_correo_es_opcional_pero_valido(cliente):
     assert Paciente.objects.get().correo == "maria@example.com"
 
 
-@pytest.mark.parametrize("telefono", ["0891234567", "099123456", "09912345678", "09912a4567", "+593991234567"])
+@pytest.mark.parametrize("telefono", ["0891234567", "099123456", "09912345678", "09912a4567", "+51912345678"])
 def test_telefono_debe_ser_09_y_10_digitos(cliente, telefono):
     r = cliente.post(reverse("pacientes:nuevo"), _datos(telefono=telefono))
     assert "telefono" in r.context["form"].errors
@@ -109,7 +112,7 @@ def test_telefono_debe_ser_09_y_10_digitos(cliente, telefono):
 
 def test_telefono_acepta_espacios_y_los_quita(cliente):
     cliente.post(reverse("pacientes:nuevo"), _datos(telefono="099 123 4567"))
-    assert Paciente.objects.get().telefono == "0991234567"
+    assert Paciente.objects.get().telefono == "+593991234567"
 
 
 def test_fecha_de_nacimiento_no_puede_ser_futura(cliente):
@@ -182,7 +185,7 @@ def test_editar_paciente(cliente):
     r = cliente.post(reverse("pacientes:editar", args=[p.pk]), _datos(telefono="0970000000"))
     assert r.status_code == 302
     p.refresh_from_db()
-    assert p.telefono == "0970000000"
+    assert p.telefono == "+593970000000"
 
 
 def test_editar_paciente_inexistente_da_404(cliente):
@@ -238,7 +241,7 @@ def test_bitacora_no_guarda_los_datos_personales(cliente):
 
 def test_guardar_sin_cambios_no_llena_la_bitacora(cliente):
     p = _paciente()
-    datos = _datos(nombres=p.nombres, telefono=p.telefono, fecha_nacimiento=p.fecha_nacimiento.isoformat(), consentimiento=None)
+    datos = _datos(nombres=p.nombres, telefono="0987654321", fecha_nacimiento=p.fecha_nacimiento.isoformat(), consentimiento=None)
     cliente.post(reverse("pacientes:editar", args=[p.pk]), datos)
     assert not RegistroBitacora.objects.filter(modulo="Pacientes").exists()
 
@@ -308,3 +311,93 @@ def test_fecha_futura_dice_la_fecha_de_hoy(cliente):
     manana = timezone.localdate() + datetime.timedelta(days=1)
     r = cliente.post(reverse("pacientes:nuevo"), _datos(fecha_nacimiento=manana.isoformat()))
     assert f"no puede ser posterior a hoy ({timezone.localdate():%d/%m/%Y})" in r.content.decode()
+
+# --- Teléfono con código de país, menor sin contacto propio y formulario por pasos (pedido 2026-12-15) ---
+
+from apps.pacientes import telefonos  # noqa: E402
+
+
+@pytest.mark.parametrize("pais, escrito, guardado", [
+    ("EC", "099 123 4567", "+593991234567"), ("EC", "+593 99 123 4567", "+593991234567"), ("EC", "593991234567", "+593991234567"),
+    ("PE", "912 345 678", "+51912345678"), ("CO", "300 123 4567", "+573001234567"), ("VE", "0412-1234567", "+584121234567"),
+    ("US", "(202) 555-0123", "+12025550123"), ("ES", "612 34 56 78", "+34612345678"),
+])
+def test_telefono_se_guarda_con_codigo_de_pais(pais, escrito, guardado):
+    assert telefonos.normalizar(pais, escrito) == guardado
+
+
+@pytest.mark.parametrize("pais, escrito, mensaje", [
+    ("EC", "12345", "Para Ecuador escribe un celular de 10 dígitos"),
+    ("PE", "812345678", "no es un celular válido de Perú; por ejemplo 912345678"),
+    ("EC", "+51912345678", "Ese número no es de Ecuador (+593). Elige su país en la lista."),
+])
+def test_telefono_invalido_explica_segun_el_pais(pais, escrito, mensaje):
+    with pytest.raises(ValidationError, match=re.escape(mensaje)):
+        telefonos.normalizar(pais, escrito)
+
+
+def test_telefono_legible_con_bandera():
+    assert telefonos.legible("+593991234567") == "099 123 4567"
+    assert telefonos.legible("+51912345678") == "+51 912 345 678"
+    assert telefonos.pais_de("+51912345678") == "pe" and telefonos.pais_de("") == ""
+    assert telefonos.separar("+51912345678") == ("PE", "912345678")
+
+
+def test_registrar_paciente_de_peru(cliente):
+    cliente.post(reverse("pacientes:nuevo"), _datos(telefono_pais="PE", telefono="912345678"))
+    assert Paciente.objects.get().telefono == "+51912345678"
+
+
+def test_la_lista_muestra_el_telefono_con_bandera(cliente):
+    _paciente(telefono="+51912345678")
+    html = cliente.get(reverse("pacientes:lista")).content.decode()
+    assert "+51 912 345 678" in html and "img/banderas/pe.svg" in html
+
+
+def test_buscar_por_telefono_como_se_escribe_aunque_se_guarde_con_codigo(cliente):
+    _paciente(nombres="José Cedeño", telefono="+593991112233")
+    _paciente(nombres="Lucía Zambrano", telefono="+593911111111")
+    html = cliente.get(reverse("pacientes:lista"), {"q": "0991112"}).content.decode()
+    assert "José Cedeño" in html and "Lucía Zambrano" not in html
+
+
+def test_editar_muestra_el_numero_como_se_escribe(cliente):
+    p = _paciente(telefono="+51912345678")
+    form = cliente.get(reverse("pacientes:editar", args=[p.pk])).context["form"]
+    assert form["telefono"].value() == "912345678" and form["telefono_pais"].value() == "PE"
+
+
+def test_menor_no_lleva_telefono_ni_correo_propios(cliente):
+    cliente.post(reverse("pacientes:nuevo"), _datos(
+        fecha_nacimiento=_hace(10).isoformat(), telefono="0991234567", correo="nino@example.com",
+        representante_nombres="Ana Vera", representante_parentesco="Madre", representante_telefono="0998887776"))
+    p = Paciente.objects.get()
+    assert p.telefono == "" and p.correo == "" and p.representante_telefono == "+593998887776"
+
+
+def test_menor_se_registra_sin_telefono_propio(cliente):
+    r = cliente.post(reverse("pacientes:nuevo"), _datos(
+        fecha_nacimiento=_hace(10).isoformat(), telefono="", representante_nombres="Ana Vera",
+        representante_parentesco="Madre", representante_telefono="0998887776"))
+    assert r.status_code == 302
+
+
+def test_adulto_sin_telefono_se_rechaza_con_motivo(cliente):
+    r = cliente.post(reverse("pacientes:nuevo"), _datos(telefono=""))
+    assert "Escribe el teléfono del paciente (es mayor de edad)." in r.content.decode()
+
+
+def test_formulario_nuevo_va_por_pasos(cliente):
+    html = cliente.get(reverse("pacientes:nuevo")).content.decode()
+    assert 'data-paso="1"' in html and 'data-paso="adulto"' in html and 'data-paso="menor"' in html
+    assert "Escribe el nombre y la fecha de nacimiento para continuar" in html
+    assert "Ecuador +593" in html and "Perú +51" in html and "img/banderas/ec.svg" in html
+
+
+def test_migracion_pasa_los_telefonos_antiguos_a_formato_internacional():
+    import importlib
+
+    migracion = importlib.import_module("apps.pacientes.migrations.0002_telefono_internacional")
+    assert migracion.a_internacional("0991234567") == "+593991234567"
+    assert migracion.a_internacional("") == ""
+    assert migracion.a_internacional("+51912345678") == "+51912345678"

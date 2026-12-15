@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 
 from .roles import ADMINISTRADOR, ODONTOLOGA, menu_para, rol_de
@@ -20,7 +21,9 @@ def contexto_app(request):
 
 @login_required
 def inicio(request):
-    """P-02. Las citas solo se consultan para la odontóloga (RF-01). Cobros aún no existe."""
+    """P-02. Las citas solo se consultan para la odontóloga (RF-01). El paciente va a su portal (RF-12)."""
+    if hasattr(request.user, "acceso_paciente"):
+        return HttpResponseRedirect(reverse("portal:inicio"))
     hoy = timezone.localdate()
     contexto = {**contexto_app(request), "hoy": hoy, "manana": hoy + datetime.timedelta(days=1), "citas_hoy": [], "citas_manana": []}
     if contexto["rol"] == ODONTOLOGA:

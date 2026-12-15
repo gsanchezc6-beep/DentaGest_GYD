@@ -5,33 +5,47 @@
 <nav aria-label="Ruta" class="mb-2"><a href="{% url 'pacientes:lista' %}" class="small"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Volver a pacientes</a></nav>
 <h2 class="h4 fw-bold mb-3">{% if paciente %}Editar a {{ paciente.nombres }}{% else %}Nuevo paciente{% endif %}</h2>
 
-<form method="post" novalidate class="dg-formulario">{% csrf_token %}
+<form method="post" novalidate class="dg-formulario" id="dg-form-paciente"{% if paciente or form.is_bound %} data-completo{% endif %}>{% csrf_token %}
   {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-  <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-datos">
-    <h3 class="h6 fw-bold mb-3" id="t-datos">Datos del paciente</h3>
+  <section class="dg-panel p-3 p-md-4 mb-3" data-paso="1" aria-labelledby="t-datos">
+    <h3 class="h6 fw-bold mb-3" id="t-datos"><span class="dg-paso-num" aria-hidden="true">1</span>¿Quién es el paciente?</h3>
     <div class="row g-3">
-      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.nombres %}</div>
-      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.telefono %}</div>
-      <div class="col-sm-6">
+      <div class="col-md-7">{% include "pacientes/_campo.html" with campo=form.nombres %}</div>
+      <div class="col-md-5">
         {% include "pacientes/_campo.html" with campo=form.fecha_nacimiento %}
         <div class="form-text" id="dg-edad" aria-live="polite"></div>
       </div>
-      <div class="col-12">{% include "pacientes/_campo.html" with campo=form.correo %}</div>
+    </div>
+    <p class="small text-muted mt-3 mb-0" id="dg-paso-ayuda"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Escribe el nombre y la fecha de nacimiento para continuar: con la edad se sabe si lleva representante.</p>
+  </section>
+
+  <section class="dg-panel p-3 p-md-4 mb-3" data-paso="adulto" aria-labelledby="t-contacto">
+    <h3 class="h6 fw-bold mb-3" id="t-contacto"><span class="dg-paso-num" aria-hidden="true">2</span>Contacto del paciente</h3>
+    <div class="row g-3">
+      <div class="col-md-6">{% include "pacientes/_telefono.html" with campo=form.telefono pais=form.telefono_pais obligatorio=True %}</div>
+      <div class="col-md-6">{% include "pacientes/_campo.html" with campo=form.correo %}</div>
+      {% if not paciente.acceso %}
+      <div class="col-12 form-check ms-1" id="dg-enviar-acceso">
+        <input class="form-check-input" type="checkbox" name="enviar_acceso" id="id_enviar_acceso"{% if form.enviar_acceso.value %} checked{% endif %}>
+        <label class="form-check-label small" for="id_enviar_acceso">{{ form.enviar_acceso.label }}</label>
+      </div>
+      {% endif %}
     </div>
   </section>
 
-  <section class="dg-panel p-3 p-md-4 mb-3" id="dg-representante" aria-labelledby="t-repr">
-    <h3 class="h6 fw-bold mb-1" id="t-repr">Representante</h3>
-    <p class="small text-muted mb-3">Obligatorio porque el paciente es menor de 18 años.</p>
+  <section class="dg-panel p-3 p-md-4 mb-3" data-paso="menor" id="dg-representante" aria-labelledby="t-repr">
+    <h3 class="h6 fw-bold mb-1" id="t-repr"><span class="dg-paso-num" aria-hidden="true">2</span>Representante</h3>
+    <p class="small text-muted mb-3">El paciente es menor de 18 años: no lleva teléfono ni correo propios, solo los de su representante.</p>
     <div class="row g-3">
       <div class="col-12">{% include "pacientes/_campo.html" with campo=form.representante_nombres obligatorio=True %}</div>
-      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.representante_parentesco obligatorio=True %}</div>
-      <div class="col-sm-6">{% include "pacientes/_campo.html" with campo=form.representante_telefono obligatorio=True %}</div>
+      <div class="col-md-5">{% include "pacientes/_campo.html" with campo=form.representante_parentesco obligatorio=True %}</div>
+      <div class="col-md-7">{% include "pacientes/_telefono.html" with campo=form.representante_telefono pais=form.representante_telefono_pais obligatorio=True %}</div>
     </div>
   </section>
 
+  <div data-paso="resto">
   <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-cons">
-    <h3 class="h6 fw-bold mb-2" id="t-cons">Consentimiento de datos</h3>
+    <h3 class="h6 fw-bold mb-2" id="t-cons"><span class="dg-paso-num" aria-hidden="true">3</span>Consentimiento de datos</h3>
     {% if paciente %}
       <p class="mb-0 small"><i class="bi bi-shield-check text-success me-1" aria-hidden="true"></i>Consentimiento registrado el {{ paciente.consentimiento_fecha|date:"d/m/Y \a \l\a\s H:i" }}.</p>
     {% else %}
@@ -44,19 +58,45 @@
     {% endif %}
   </section>
 
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 mb-3">
     <button class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% if paciente %}Guardar cambios{% else %}Registrar paciente{% endif %}</button>
     <a class="btn btn-outline-secondary" href="{% url 'pacientes:lista' %}">Cancelar</a>
   </div>
+  </div>
 </form>
+
+{% if paciente and not paciente.es_menor %}
+<section class="dg-panel p-3 p-md-4" aria-labelledby="t-portal">
+  <h3 class="h6 fw-bold mb-2" id="t-portal"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Portal del paciente</h3>
+  {% with acceso=paciente.acceso %}
+  {% if acceso and acceso.activo %}
+    <p class="small mb-2">Tiene acceso con el usuario <strong>{{ acceso.usuario.username }}</strong>.
+      {% if acceso.debe_cambiar_clave %}Aún no entra: su contraseña temporal vence el {{ acceso.clave_temporal_vence|date:"d/m/Y H:i" }}.
+      {% elif acceso.terminos_aceptados %}Aceptó los términos (versión {{ acceso.terminos_version }}) el {{ acceso.terminos_aceptados|date:"d/m/Y" }}.{% endif %}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'portal:enviar' paciente.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary"><i class="bi bi-envelope me-1" aria-hidden="true"></i>Reenviar contraseña temporal</button></form>
+      <form method="post" action="{% url 'portal:quitar' paciente.pk %}" onsubmit="return confirm('¿Quitar el acceso al portal de {{ paciente.nombres|escapejs }}?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Quitar acceso</button></form>
+    </div>
+  {% elif paciente.correo %}
+    <p class="small text-muted mb-2">{% if acceso %}El acceso está desactivado. {% endif %}Se le enviará a {{ paciente.correo }} un usuario y una contraseña temporal (24 horas) para ver sus próximas citas.</p>
+    <form method="post" action="{% url 'portal:enviar' paciente.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary"><i class="bi bi-envelope me-1" aria-hidden="true"></i>Enviar acceso al portal</button></form>
+  {% else %}
+    <p class="small text-muted mb-0">Para darle acceso al portal, escribe su correo arriba y guarda.</p>
+  {% endif %}
+  {% endwith %}
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
-  // Muestra la edad y el bloque del representante según la fecha de nacimiento. El servidor valida igual.
+  // Por pasos: primero nombre y nacimiento; con la edad se muestra el contacto (adulto) o el representante (menor).
+  // Sin JavaScript se ve todo y el servidor valida igual.
   (function () {
-    var fecha = document.getElementById("{{ form.fecha_nacimiento.id_for_label }}"),
-        bloque = document.getElementById("dg-representante"), aviso = document.getElementById("dg-edad");
+    var form = document.getElementById("dg-form-paciente");
+    var nombre = document.getElementById("{{ form.nombres.id_for_label }}"), fecha = document.getElementById("{{ form.fecha_nacimiento.id_for_label }}");
+    var aviso = document.getElementById("dg-edad"), ayuda = document.getElementById("dg-paso-ayuda");
+    var paso = function (n) { return form.querySelector('[data-paso="' + n + '"]'); };
     function edad(v) {
       var n = new Date(v + "T00:00:00"), h = new Date();
       var e = h.getFullYear() - n.getFullYear();
@@ -64,12 +104,36 @@
       return e;
     }
     function actualizar() {
-      var e = fecha.value ? edad(fecha.value) : null, menor = e !== null && e >= 0 && e < 18;
-      bloque.hidden = !menor;
-      aviso.textContent = e !== null && e >= 0 ? e + (e === 1 ? " año" : " años") + (menor ? " · menor de edad" : "") : "";
+      var e = fecha.value ? edad(fecha.value) : null, valida = e !== null && e >= 0 && e < 130;
+      var listo = valida && nombre.value.trim().length > 1;
+      var menor = valida && e < 18;
+      aviso.textContent = valida ? e + (e === 1 ? " año" : " años") + (menor ? " · menor de edad" : "") : "";
+      paso("adulto").hidden = !listo || menor;
+      paso("menor").hidden = !listo || !menor;
+      paso("resto").hidden = !listo;
+      ayuda.hidden = listo;
     }
+    var antes = false;
+    function revelar() {
+      var listo = !paso("resto").hidden;
+      if (listo && !antes && !form.hasAttribute("data-completo")) {
+        var primero = (paso("menor").hidden ? paso("adulto") : paso("menor")).querySelector("input");
+        if (primero && document.activeElement !== nombre) primero.focus();
+      }
+      antes = listo;
+    }
+    // Bandera del país elegido junto al teléfono.
+    form.querySelectorAll("[data-telefono]").forEach(function (grupo) {
+      var pais = grupo.querySelector("select"), img = grupo.querySelector("img");
+      function bandera() { img.src = pais.selectedOptions[0].dataset.bandera; }
+      pais.addEventListener("change", bandera);
+      bandera();
+    });
+    nombre.addEventListener("input", actualizar);
     fecha.addEventListener("input", actualizar);
+    fecha.addEventListener("change", function () { actualizar(); revelar(); });
     actualizar();
+    antes = !paso("resto").hidden;
   })();
 </script>
 {% endblock %}

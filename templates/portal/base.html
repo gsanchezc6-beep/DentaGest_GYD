@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block principal %}
+<header class="dg-portal-barra">
+  <div class="container d-flex align-items-center gap-2 py-2">
+    <img src="{% include "_marca_logo.html" %}" alt="" class="dg-logo-icono" width="36" height="36">
+    <span class="fw-bold dg-marca me-auto">{% include "_marca_nombre.html" %}<span class="d-block small fw-normal text-muted">Portal del paciente</span></span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Salir</button></form>
+  </div>
+</header>
+<main class="container py-4 dg-portal">
+  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}" role="status">{{ m }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+{% endblock %}

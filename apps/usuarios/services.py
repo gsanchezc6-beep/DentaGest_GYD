@@ -24,6 +24,8 @@ def puede_conceder_permisos_clinicos(actor):
 
 def motivo_protegida(actor, objetivo):
     """Por qué el actor no puede modificar esa cuenta, o None si puede."""
+    if hasattr(objetivo, "acceso_paciente"):
+        return "Es la cuenta de un paciente en el portal: se gestiona desde la ficha del paciente."
     if objetivo.is_superuser and not actor.is_superuser:
         return "Esta cuenta es de superusuario: solo otro superusuario la modifica."
     if es_odontologa(objetivo) and not es_odontologa(actor):

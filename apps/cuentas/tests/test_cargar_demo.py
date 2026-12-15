@@ -28,7 +28,8 @@ def demo():
 def test_crea_50_pacientes_claramente_ficticios(demo):
     pacientes = Paciente.objects.all()
     assert pacientes.count() == 50
-    assert all(p.nombres.startswith("Demo ") and p.telefono.startswith("0900") for p in pacientes)
+    assert all(p.nombres.startswith("Demo ") for p in pacientes)
+    assert all((p.telefono == "" and not p.correo) if p.es_menor else p.telefono.startswith("+593900") for p in pacientes)  # el menor no lleva contacto propio
     for p in pacientes:
         p.full_clean()  # datos válidos: teléfono 09XXXXXXXX, representante si es menor
         if p.es_menor:

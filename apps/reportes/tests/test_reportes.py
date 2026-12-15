@@ -168,3 +168,98 @@ def test_sin_sesion_redirige_al_login(client, db):
 def test_reportes_en_el_menu_solo_de_la_odontologa(dra):
     assert {m["nombre"]: m for m in menu_para(dra)}["Reportes"]["url"] == reverse("reportes:caja")
     assert "Reportes" not in {m["nombre"] for m in menu_para(_usuario("soporte", ADMINISTRADOR))}
+
+# --- Pacientes frecuentes, filtros y formatos (pedido 2026-12-15) ---
+
+def _otro(nombre, nacimiento=datetime.date(1985, 5, 5)):
+    return Paciente.objects.create(nombres=nombre, telefono="+593991112299", fecha_nacimiento=nacimiento, consentimiento_fecha=timezone.now())
+
+
+@pytest.fixture
+def historial(paciente):
+    """José: 3 atendidas en el año (frecuente), 1 inasistencia y una atención antigua. Ana: 1 atendida, nueva. Luis: solo faltó."""
+    ana, luis = _otro("Ana Vera"), _otro("Luis Mora")
+    resina, consulta = _s("Resina simple"), _s("Consulta odontológica")
+    _cita(paciente, consulta, _en(datetime.date(ANIO - 1, 6, 1)))  # antes del período: José no es nuevo
+    for mes in (2, 5, 9):
+        _cita(paciente, resina, _en(datetime.date(ANIO, mes, 10)))
+    _cita(paciente, resina, _en(datetime.date(ANIO, 11, 3)), estado=Cita.INASISTENCIA)
+    _cita(ana, consulta, _en(datetime.date(ANIO, 7, 7)))
+    _cita(luis, consulta, _en(datetime.date(ANIO, 8, 8)), estado=Cita.INASISTENCIA)
+    _cobro(paciente, _en(datetime.date(ANIO, 2, 10)), [(resina, 1, "15")])
+    _cobro(paciente, _en(datetime.date(ANIO, 5, 10)), [(resina, 2, "15")])
+    _cobro(ana, _en(datetime.date(ANIO, 7, 7)), [(consulta, 1, "5")])
+    return paciente, ana, luis
+
+
+PERIODO = (datetime.date(ANIO, 1, 1), datetime.date(ANIO, 12, 31))
+
+
+def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
+    jose, ana, _ = historial
+    r = services.pacientes_frecuentes(*PERIODO)
+    assert [(f["paciente"].nombres, f["visitas"], f["inasistencias"], f["pagado"]) for f in r["filas"]] == [
+        ("José Cedeño", 3, 1, Decimal("45.00")), ("Ana Vera", 1, 0, Decimal("5.00"))]
+    assert r["filas"][0]["segmento"] == "Frecuente" and not r["filas"][0]["nuevo"]
+    assert r["filas"][1]["nuevo"] and r["filas"][1]["ultima"].date() == datetime.date(ANIO, 7, 7)
+
+
+def test_indicadores_de_pacientes(historial):
+    r = services.pacientes_frecuentes(*PERIODO)
+    assert (r["atendidos"], r["nuevos"], r["recurrentes"], r["retorno"]) == (2, 1, 1, 50)
+    assert r["pagado"] == Decimal("50.00") and r["promedio"] == Decimal("25.00")
+
+
+def test_filtro_por_servicio_y_minimo_de_visitas(historial):
+    assert [f["paciente"].nombres for f in services.pacientes_frecuentes(*PERIODO, servicio=_s("Consulta odontológica"))["filas"]] == ["Ana Vera"]
+    assert [f["paciente"].nombres for f in services.pacientes_frecuentes(*PERIODO, minimo=2)["filas"]] == ["José Cedeño"]
+
+
+def test_filtro_por_fechas(historial):
+    r = services.pacientes_frecuentes(datetime.date(ANIO, 5, 1), datetime.date(ANIO, 7, 31))
+    assert [(f["paciente"].nombres, f["visitas"]) for f in r["filas"]] == [("José Cedeño", 1), ("Ana Vera", 1)]
+
+
+def test_vista_pacientes_con_filtros_y_mensajes(cliente, historial):
+    url = reverse("reportes:pacientes")
+    html = cliente.get(url, {"desde": f"{ANIO}-01-01", "hasta": f"{ANIO}-12-31"}).content.decode()
+    assert "José Cedeño" in html and "Frecuente" in html and "Nuevo" in html and "50 %" in html
+    r = cliente.get(url, {"desde": f"{ANIO}-12-31", "hasta": f"{ANIO}-01-01"})
+    assert "La fecha «desde» es posterior a «hasta»" in r.content.decode()
+
+
+def test_cada_reporte_se_descarga_en_csv(cliente, historial):
+    r = cliente.get(reverse("reportes:pacientes"), {"desde": f"{ANIO}-01-01", "hasta": f"{ANIO}-12-31", "formato": "csv"})
+    assert r["Content-Type"].startswith("text/csv") and "pacientes" in r["Content-Disposition"]
+    texto = r.content.decode("utf-8-sig")
+    assert texto.splitlines()[0].startswith("Paciente;Teléfono;Visitas") and "José Cedeño;" in texto and "45.00" in texto
+    caja = cliente.get(reverse("reportes:caja"), {"fecha": f"{ANIO}-02-10", "formato": "csv"}).content.decode("utf-8-sig")
+    assert caja.splitlines()[0].startswith("Hora;Paciente;Servicios") and "Resina simple" in caja
+    anual = cliente.get(reverse("reportes:anual"), {"anio": ANIO, "formato": "csv"}).content.decode("utf-8-sig")
+    assert anual.splitlines()[0] == "Mes;Cobros;Ingresos;Atendidas;Inasistencias;% no asistió" and len(anual.splitlines()) == 13
+
+
+def test_csv_neutraliza_formulas(cliente, historial):
+    _otro("=HYPERLINK(1)")
+    _cita(Paciente.objects.get(nombres="=HYPERLINK(1)"), _s("Resina simple"), _en(datetime.date(ANIO, 3, 3)))
+    texto = cliente.get(reverse("reportes:pacientes"), {"desde": f"{ANIO}-01-01", "hasta": f"{ANIO}-12-31", "formato": "csv"}).content.decode("utf-8-sig")
+    assert "'=HYPERLINK(1)" in texto
+
+
+def test_formato_de_impresion_lleva_membrete(cliente, historial):
+    for url, datos in (("reportes:caja", {}), ("reportes:anual", {"anio": ANIO}), ("reportes:pacientes", {})):
+        html = cliente.get(reverse(url), datos).content.decode()
+        assert "dg-membrete" in html and "Generado el" in html and "Descargar CSV" in html
+
+
+def test_resumen_anual_compara_con_el_anio_anterior(cliente, historial):
+    jose = historial[0]
+    _cobro(jose, _en(datetime.date(ANIO - 1, 3, 3)), [(_s("Resina simple"), 1, "25")])
+    r = cliente.get(reverse("reportes:anual"), {"anio": ANIO})
+    assert r.context["variacion"] == 100 and r.context["ticket"] == Decimal("16.67")
+    assert "+100 % frente a" in r.content.decode()
+
+
+def test_reporte_de_pacientes_es_solo_de_la_odontologa(client, db):
+    client.force_login(_usuario("soporte", ADMINISTRADOR))
+    assert client.get(reverse("reportes:pacientes")).status_code == 403

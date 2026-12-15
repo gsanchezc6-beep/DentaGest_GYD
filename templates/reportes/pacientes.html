@@ -1,0 +1,73 @@
+{% extends "app_base.html" %}
+{% block titulo %}Pacientes frecuentes · {{ marca.nombre }}{% endblock %}
+{% block modulo %}Reportes{% endblock %}
+{% block contenido %}
+{% include "reportes/_pestanas.html" with activa="pacientes" %}
+{% include "reportes/_membrete.html" with titulo="Pacientes frecuentes" %}
+<form method="get" class="dg-panel dg-filtros p-3 mb-3 dg-no-imprimir" aria-label="Filtros">
+  <div><label class="form-label small mb-1" for="f-desde">Desde</label><input type="date" id="f-desde" name="desde" class="form-control" value="{{ desde|date:'Y-m-d' }}"></div>
+  <div><label class="form-label small mb-1" for="f-hasta">Hasta</label><input type="date" id="f-hasta" name="hasta" class="form-control" value="{{ hasta|date:'Y-m-d' }}"></div>
+  <div><label class="form-label small mb-1" for="f-servicio">Servicio</label>
+    <select id="f-servicio" name="servicio" class="form-select"><option value="">Todos los servicios</option>{% for s in servicios %}<option value="{{ s.pk }}"{% if s == servicio %} selected{% endif %}>{{ s.nombre }}</option>{% endfor %}</select></div>
+  <div><label class="form-label small mb-1" for="f-minimo">Mostrar</label>
+    <select id="f-minimo" name="minimo" class="form-select">
+      <option value="1"{% if minimo == 1 %} selected{% endif %}>Todos los atendidos</option>
+      <option value="2"{% if minimo == 2 %} selected{% endif %}>Recurrentes (2 o más visitas)</option>
+      <option value="3"{% if minimo == 3 %} selected{% endif %}>Frecuentes (3 o más visitas)</option>
+    </select></div>
+  <div class="d-flex align-items-end gap-2"><button class="btn btn-outline-primary"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filtrar</button></div>
+  {% include "reportes/_acciones.html" %}
+</form>
+{% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+
+<section class="row g-3 mb-3" aria-label="Indicadores del período">
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-people" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Pacientes atendidos</p><p class="dg-indicador-valor">{{ r.atendidos }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono turquesa"><i class="bi bi-person-plus" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Nuevos</p><p class="dg-indicador-valor">{{ r.nuevos }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono menta"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Volvieron (2+ visitas)</p><p class="dg-indicador-valor">{{ r.recurrentes }}{% if r.retorno is not None %} <span class="dg-indicador-extra">{{ r.retorno }} %</span>{% endif %}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono marino"><i class="bi bi-wallet2" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Promedio por paciente</p><p class="dg-indicador-valor">${{ r.promedio|floatformat:2 }}</p></div></div></div>
+</section>
+
+<div class="dg-panel dg-grid">
+  <div class="dg-panel-cabecera"><h2 class="h6 mb-0">Ranking del {{ periodo }}</h2>
+    <label class="visually-hidden" for="f-buscar">Buscar paciente</label>
+    <input type="search" id="f-buscar" class="form-control form-control-sm dg-no-imprimir" style="max-width: 16rem" placeholder="Buscar paciente…" data-filtrar-tabla="t-ranking"></div>
+  {% if r.filas %}
+  <div class="dg-grid-cuerpo">
+    <table class="table dg-tabla dg-tabla-tarjetas dg-tabla-ancha" id="t-ranking">
+      <colgroup><col style="width: 3rem"><col><col style="width: 9rem"><col style="width: 5rem"><col style="width: 8rem"><col style="width: 7rem"></colgroup>
+      <thead><tr><th scope="col">#</th><th scope="col">Paciente</th><th scope="col">Visitas</th><th scope="col" class="text-end">Faltó</th><th scope="col">Última visita</th><th scope="col" class="text-end">Pagado</th></tr></thead>
+      <tbody>
+        {% for f in r.filas %}
+        <tr>
+          <td data-label="#">{{ forloop.counter }}</td>
+          <td data-label="Paciente"><span class="fw-semibold">{{ f.paciente.nombres }}</span>
+            <span class="badge dg-segmento-{{ f.segmento|lower }}">{{ f.segmento }}</span>{% if f.nuevo %} <span class="badge dg-segmento-nuevo">Nuevo</span>{% endif %}
+            <span class="d-block small text-muted">{{ f.paciente.contacto }}</span></td>
+          <td data-label="Visitas"><span class="fw-semibold">{{ f.visitas }}</span><div class="dg-progreso" aria-hidden="true"><span style="width: {{ f.ancho }}%"></span></div></td>
+          <td data-label="Faltó" class="text-end">{% if f.inasistencias %}<span class="text-danger">{{ f.inasistencias }}</span>{% else %}<span class="text-muted">0</span>{% endif %}</td>
+          <td data-label="Última visita">{{ f.ultima|date:"d/m/Y" }}</td>
+          <td data-label="Pagado" class="text-end fw-semibold">${{ f.pagado|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-muted px-3 py-2 mb-0 border-top">Visitas = citas atendidas en el período{% if servicio %} de {{ servicio.nombre }}{% endif %}. «Nuevo»: su primera atención fue en este período. Pagado: cobros del período. Total cobrado a estos pacientes: ${{ r.pagado|floatformat:2 }}.</p>
+  {% else %}
+  <div class="dg-vacio"><i class="bi bi-people" aria-hidden="true"></i><p class="fw-semibold mb-1">No hay pacientes atendidos con estos filtros</p><p class="small text-muted mb-0">Amplía las fechas, elige «Todos los servicios» o «Todos los atendidos».</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Filtra las filas del ranking mientras se escribe (sin tildes ni mayúsculas).
+  document.querySelectorAll("[data-filtrar-tabla]").forEach(function (campo) {
+    var filas = document.querySelectorAll("#" + campo.dataset.filtrarTabla + " tbody tr");
+    var norm = function (t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
+    campo.addEventListener("input", function () {
+      var q = norm(campo.value.trim());
+      filas.forEach(function (f) { f.hidden = q && norm(f.textContent).indexOf(q) === -1; });
+    });
+  });
+</script>
+{% endblock %}

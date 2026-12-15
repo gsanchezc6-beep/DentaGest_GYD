@@ -91,10 +91,10 @@ class Command(BaseCommand):
         edad = rng.randint(4, 16) if menor else rng.randint(18, 80)
         nombre = f"{PREFIJO}{NOMBRES[i % len(NOMBRES)]} {APELLIDOS[i % len(APELLIDOS)]} {APELLIDOS[(i // len(APELLIDOS) + 3) % len(APELLIDOS)]}"
         p = Paciente.objects.create(
-            nombres=nombre, telefono=f"0900{i:06d}", fecha_nacimiento=hoy - datetime.timedelta(days=edad * 365 + rng.randint(10, 300)),
-            correo=f"demo{i:02d}@ejemplo.invalid" if i % 3 == 0 else "", consentimiento_fecha=timezone.now(),
+            nombres=nombre, telefono="" if menor else f"+593900{i:06d}", fecha_nacimiento=hoy - datetime.timedelta(days=edad * 365 + rng.randint(10, 300)),
+            correo=f"demo{i:02d}@ejemplo.invalid" if i % 3 == 0 and not menor else "", consentimiento_fecha=timezone.now(),
             representante_nombres=f"{PREFIJO}Representante {i:02d}" if menor else "",
-            representante_parentesco="Madre" if menor else "", representante_telefono=f"0901{i:06d}" if menor else "")
+            representante_parentesco="Madre" if menor else "", representante_telefono=f"+593901{i:06d}" if menor else "")
         registrar(None, "Pacientes", RegistroBitacora.CREAR, p, NOTA)
         return p
 

@@ -2,12 +2,13 @@
 import datetime
 from decimal import Decimal
 
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Max, Min, Q, Sum
 from django.db.models.functions import ExtractMonth
 from django.utils import timezone
 
 from apps.agenda.models import Cita
 from apps.cobros.models import Cobro, CobroLinea
+from apps.pacientes.models import Paciente
 
 MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
 CERO = Decimal("0.00")
@@ -63,3 +64,36 @@ def servicios_mas_solicitados(anio, limite=10):
     filas = (Cita.objects.filter(inicio__gte=desde, inicio__lt=hasta).exclude(estado=Cita.CANCELADA)
              .values("servicio__nombre").annotate(citas=Count("id")).order_by("-citas", "servicio__nombre")[:limite])
     return [{"servicio": f["servicio__nombre"], "citas": f["citas"]} for f in filas]
+
+
+def _rango(desde, hasta):
+    """Días completos de «desde» a «hasta», ambos incluidos."""
+    return _rango_dia(desde)[0], _rango_dia(hasta)[1]
+
+
+def pacientes_frecuentes(desde, hasta, servicio=None, minimo=1):
+    """Quién vuelve: visitas atendidas por paciente en el período, inasistencias, última visita y lo pagado.
+    Nuevo = su primera atención de siempre cae en el período. Frecuente = 3 o más visitas; recurrente = 2."""
+    d, h = _rango(desde, hasta)
+    en = Q(citas__inicio__gte=d, citas__inicio__lt=h) & (Q(citas__servicio=servicio) if servicio else Q())
+    pacientes = (Paciente.objects.annotate(
+        visitas=Count("citas", filter=en & Q(citas__estado=Cita.ATENDIDA)),
+        faltas=Count("citas", filter=en & Q(citas__estado=Cita.INASISTENCIA)),
+        ultima=Max("citas__inicio", filter=en & Q(citas__estado=Cita.ATENDIDA)),
+        primera=Min("citas__inicio", filter=Q(citas__estado=Cita.ATENDIDA)))
+        .filter(visitas__gte=1))
+    pagos = dict(Cobro.objects.filter(fecha__gte=d, fecha__lt=h, paciente__in=[p.pk for p in pacientes])
+                 .values_list("paciente").annotate(Sum("total")).order_by())
+    filas = []
+    for p in pacientes:
+        segmento = "Frecuente" if p.visitas >= 3 else "Recurrente" if p.visitas == 2 else "Ocasional"
+        filas.append({"paciente": p, "visitas": p.visitas, "inasistencias": p.faltas, "ultima": p.ultima,
+                      "nuevo": p.primera >= d, "segmento": segmento, "pagado": pagos.get(p.pk, CERO)})
+    filas.sort(key=lambda f: (-f["visitas"], -f["pagado"], f["paciente"].nombres))
+    atendidos = len(filas)
+    recurrentes = sum(f["visitas"] >= 2 for f in filas)
+    pagado = sum((f["pagado"] for f in filas), CERO)
+    return {"filas": [f for f in filas if f["visitas"] >= minimo], "atendidos": atendidos,
+            "nuevos": sum(f["nuevo"] for f in filas), "recurrentes": recurrentes,
+            "retorno": round(recurrentes * 100 / atendidos) if atendidos else None,
+            "pagado": pagado, "promedio": (pagado / atendidos).quantize(CERO) if atendidos else CERO}

@@ -7,7 +7,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.cuentas.paginacion import paginar
 from apps.cuentas.views import contexto_app
 
-from . import services
+from apps.portal import services as portal
+
+from . import services, telefonos
 from .forms import PacienteForm
 from .models import Paciente
 
@@ -26,8 +28,9 @@ def lista(request):
     if q:
         digitos = "".join(q.split())
         filtro = Q(nombres__unaccent__icontains=q)
-        if digitos.isdigit():
-            filtro |= Q(telefono__startswith=digitos)
+        if digitos.lstrip("+").isdigit():
+            for variante in telefonos.variantes_de_busqueda(digitos.lstrip("+")):
+                filtro |= Q(telefono__startswith=variante) | Q(representante_telefono__startswith=variante)
         pacientes = pacientes.filter(filtro)
     return render(request, "pacientes/lista.html", {**contexto_app(request), "p": paginar(request, pacientes, 20, ("paciente", "pacientes")), "q": q})
 
@@ -40,5 +43,11 @@ def formulario(request, pk=None):
     if request.method == "POST" and form.is_valid():
         guardado = services.guardar(form, request.user)
         messages.success(request, f"Paciente «{guardado}» {'actualizado' if paciente else 'registrado'}.")
+        if form.cleaned_data.get("enviar_acceso"):
+            try:
+                portal.enviar_acceso(guardado, request.user)
+                messages.success(request, f"Se envió el acceso al portal a {guardado.correo}.")
+            except portal.AccesoNoValido as e:
+                messages.error(request, f"El paciente quedó guardado, pero no se envió el acceso: {e}")
         return redirect("pacientes:lista")
     return render(request, "pacientes/formulario.html", {**contexto_app(request), "form": form, "paciente": paciente})

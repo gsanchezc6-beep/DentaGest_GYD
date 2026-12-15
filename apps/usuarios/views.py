@@ -22,7 +22,7 @@ def _verificar(request):
 def lista(request):
     _verificar(request)
     q = request.GET.get("q", "").strip()
-    usuarios = get_user_model().objects.prefetch_related("groups").order_by("username")
+    usuarios = get_user_model().objects.filter(acceso_paciente__isnull=True).prefetch_related("groups").order_by("username")  # los pacientes se gestionan desde su ficha
     if q:
         usuarios = usuarios.filter(Q(username__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q))
     p = paginar(request, usuarios, 25, ("usuario", "usuarios"))

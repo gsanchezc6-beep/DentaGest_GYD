@@ -1,6 +1,8 @@
 import datetime
 
 from django import forms
+from django.db.models import Max
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.pacientes.models import Paciente
@@ -19,9 +21,36 @@ class ServicioSelect(forms.Select):
         return opcion
 
 
+RECIENTES = 8
+
+
+class PacienteSelect(forms.Select):
+    """Cada opción lleva el teléfono (para distinguir homónimos) y, si es reciente, su orden: el buscador muestra
+    solo los recientes hasta que se escribe."""
+
+    recientes = {}
+
+    def create_option(self, name, value, *args, **kwargs):
+        opcion = super().create_option(name, value, *args, **kwargs)
+        if value:
+            p = value.instance
+            opcion["attrs"]["data-detalle"] = p.contacto
+            if p.pk in self.recientes:
+                opcion["attrs"]["data-reciente"] = self.recientes[p.pk]
+        return opcion
+
+
+def pacientes_recientes(limite=RECIENTES):
+    """Los que tuvieron o tienen cita más reciente; si no tienen citas, cuenta cuándo se registraron."""
+    ids = (Paciente.objects.annotate(ultima=Coalesce(Max("citas__inicio"), "creado")).order_by("-ultima")
+           .values_list("pk", flat=True)[:limite])
+    return {pk: i for i, pk in enumerate(ids)}
+
+
 class CitaForm(forms.Form):
     paciente = forms.ModelChoiceField(Paciente.objects.all(), label="Paciente", empty_label="Elige un paciente",
-                                      widget=forms.Select(attrs={"data-buscable": "", "data-placeholder": "Escribe el nombre del paciente"}))
+                                      widget=PacienteSelect(attrs={"data-buscable": "", "data-placeholder": "Escribe el nombre o el teléfono",
+                                                                   "data-recientes": "Pacientes recientes"}))
     servicio = forms.ModelChoiceField(Servicio.objects.filter(activo=True), label="Servicio", empty_label="Elige un servicio",
                                       widget=ServicioSelect(attrs={"data-buscable": "", "data-placeholder": "Escribe el servicio"}))
     fecha = forms.DateField(label="Fecha", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
@@ -33,6 +62,7 @@ class CitaForm(forms.Form):
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             campo.widget.attrs.setdefault("class", "form-select" if isinstance(campo.widget, forms.Select) else "form-control")
+        self.fields["paciente"].widget.recientes = pacientes_recientes()
 
     def clean(self):
         datos = super().clean()
@@ -42,8 +72,15 @@ class CitaForm(forms.Form):
 
 
 class SinCitaForm(forms.Form):
-    paciente = forms.ModelChoiceField(Paciente.objects.all(), label="Paciente")
+    paciente = forms.ModelChoiceField(Paciente.objects.all(), label="Paciente", empty_label="Elige un paciente",
+                                      widget=PacienteSelect(attrs={"id": "sc-paciente", "class": "form-select", "required": True,
+                                                                   "data-buscable": "", "data-placeholder": "Escribe el nombre o el teléfono",
+                                                                   "data-recientes": "Pacientes recientes"}))
     servicio = forms.ModelChoiceField(Servicio.objects.filter(activo=True), label="Servicio")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["paciente"].widget.recientes = pacientes_recientes()
 
 
 class HorarioDiaForm(forms.ModelForm):

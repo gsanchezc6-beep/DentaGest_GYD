@@ -3,14 +3,23 @@
 {% block modulo %}Reportes{% endblock %}
 {% block contenido %}
 {% include "reportes/_pestanas.html" with activa="anual" %}
+{% include "reportes/_membrete.html" with titulo="Resumen anual" %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 dg-no-imprimir">
   <div class="btn-group" role="group" aria-label="Navegar por año">
     <a class="btn btn-outline-secondary" href="?anio={{ anio|add:-1 }}" aria-label="Año anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
     <span class="btn btn-outline-secondary disabled fw-bold">{{ anio }}</span>
     <a class="btn btn-outline-secondary" href="?anio={{ anio|add:1 }}" aria-label="Año siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
   </div>
-  <button type="button" class="btn btn-primary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir</button>
+  {% include "reportes/_acciones.html" %}
 </div>
+
+<section class="row g-3 mb-3" aria-label="Indicadores del año">
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono marino"><i class="bi bi-cash-stack" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Ingresos {{ anio }}</p><p class="dg-indicador-valor">${{ total_anio|floatformat:2 }}</p>
+    {% if variacion is not None %}<p class="small mb-0 {% if variacion >= 0 %}dg-tendencia-sube{% else %}dg-tendencia-baja{% endif %}"><i class="bi bi-arrow-{% if variacion >= 0 %}up{% else %}down{% endif %}-right" aria-hidden="true"></i> {% if variacion >= 0 %}+{% endif %}{{ variacion }} % frente a {{ anio|add:-1 }}</p>{% endif %}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono azul"><i class="bi bi-receipt" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Ticket promedio</p><p class="dg-indicador-valor">{% if ticket %}${{ ticket|floatformat:2 }}{% else %}—{% endif %}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono turquesa"><i class="bi bi-calendar-check" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">Citas atendidas</p><p class="dg-indicador-valor">{{ atendidas }}</p></div></div></div>
+  <div class="col-6 col-xl-3"><div class="dg-indicador"><span class="dg-indicador-icono menta"><i class="bi bi-calendar-x" aria-hidden="true"></i></span><div><p class="dg-indicador-titulo">No asistieron</p><p class="dg-indicador-valor">{% if pct_faltas is None %}—{% else %}{{ pct_faltas }} %{% endif %}</p></div></div></div>
+</section>
 
 <section class="dg-panel p-3 p-md-4 mb-3" aria-labelledby="t-ingresos">
   <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">

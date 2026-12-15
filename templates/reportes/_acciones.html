@@ -1,0 +1,4 @@
+<div class="ms-auto d-flex gap-2">
+  <a class="btn btn-outline-primary" href="?{% for k, v in request.GET.items %}{% if k != 'formato' %}{{ k|urlencode }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}formato=csv"><i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>Descargar CSV</a>
+  <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Imprimir</button>
+</div>

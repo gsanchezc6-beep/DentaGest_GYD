@@ -52,10 +52,7 @@
       <p class="small text-muted">Empieza ahora, si el horario está libre.</p>
       <form method="post" action="{% url 'agenda:sin_cita' %}" class="d-grid gap-2">{% csrf_token %}
         <label class="form-label small mb-0" for="sc-paciente">Paciente</label>
-        <select class="form-select" name="paciente" id="sc-paciente" required data-buscable data-placeholder="Escribe el nombre del paciente">
-          <option value="">Elige un paciente</option>
-          {% for p in form_sin_cita.fields.paciente.queryset %}<option value="{{ p.pk }}">{{ p.nombres }}</option>{% endfor %}
-        </select>
+        {{ form_sin_cita.paciente }}
         <label class="form-label small mb-0" for="sc-servicio">Servicio</label>
         <select class="form-select" name="servicio" id="sc-servicio" required data-buscable data-placeholder="Escribe el servicio">
           <option value="">Elige un servicio</option>

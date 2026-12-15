@@ -442,3 +442,35 @@ def test_cambio_de_estado_no_permitido_dice_cual(cliente, paciente, resina):
     cita = _cita(paciente, resina, _en(_lunes(), "10:00"), estado=Cita.ATENDIDA)
     r = cliente.post(reverse("agenda:estado", args=[cita.pk]), {"estado": Cita.CANCELADA}, follow=True)
     assert "Una cita atendida no puede pasar a «cancelada»" in r.content.decode()
+
+# --- Horario propuesto y pacientes recientes (pedido del usuario 2026-12-15) ---
+
+def test_nueva_cita_propone_el_proximo_horario_libre(cliente, paciente, resina, monkeypatch):
+    monkeypatch.setattr(services, "ahora", lambda: _en(_lunes(), "10:07"))
+    _cita(paciente, resina, _en(_lunes(), "10:15"))
+    form = cliente.get(reverse("agenda:nueva")).context["form"]
+    assert form["fecha"].value() == _lunes() and form["hora"].value() == datetime.time(10, 45)
+    assert "Horario libre propuesto" in cliente.get(reverse("agenda:nueva")).content.decode()
+
+
+def test_nueva_cita_en_un_dia_elegido_propone_su_primer_horario_libre(cliente, paciente, resina, monkeypatch):
+    monkeypatch.setattr(services, "ahora", lambda: _en(_lunes() - datetime.timedelta(days=3), "10:00"))
+    _cita(paciente, resina, _en(_lunes(), "08:30"))
+    form = cliente.get(reverse("agenda:nueva"), {"fecha": _lunes().isoformat()}).context["form"]
+    assert form["hora"].value() == datetime.time(9, 0)
+
+
+def test_la_hora_que_viene_en_el_enlace_se_respeta(cliente, paciente, resina):
+    form = cliente.get(reverse("agenda:nueva"), {"fecha": _lunes().isoformat(), "hora": "16:00"}).context["form"]
+    assert form["hora"].value() == "16:00"
+
+
+def test_buscador_de_pacientes_marca_los_recientes_y_muestra_el_telefono(cliente, resina):
+    hoy = timezone.localdate()
+    pacientes = [Paciente.objects.create(nombres=f"Paciente {i:02d}", telefono=f"09911122{i:02d}",
+                                         fecha_nacimiento=hoy.replace(year=hoy.year - 30), consentimiento_fecha=timezone.now())
+                 for i in range(12)]
+    _cita(pacientes[3], resina, _en(_lunes(), "10:00"))
+    html = cliente.get(reverse("agenda:nueva")).content.decode()
+    assert html.count("data-reciente=") == 8
+    assert f'value="{pacientes[3].pk}" data-detalle="0991112203" data-reciente="0"' in html

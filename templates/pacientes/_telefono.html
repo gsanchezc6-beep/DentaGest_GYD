@@ -1,0 +1,12 @@
+{% load static %}{% with f=campo p=pais %}
+<label for="{{ f.id_for_label }}" class="form-label">{{ f.label|capfirst }}{% if obligatorio %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+<div class="input-group{% if f.errors %} has-validation{% endif %}" data-telefono>
+  <span class="input-group-text px-2"><img src="" alt="" width="24" height="16" class="dg-bandera m-0"></span>
+  <select name="{{ p.html_name }}" id="{{ p.id_for_label }}" class="form-select dg-pais" aria-label="País del {{ f.label|lower }}">
+    {% for valor, texto in p.field.choices %}{% with "img/banderas/"|add:valor|lower|add:".svg" as ruta %}<option value="{{ valor }}" data-bandera="{% static ruta %}"{% if p.value == valor %} selected{% endif %}>{{ texto }}</option>{% endwith %}{% endfor %}
+  </select>
+  <input type="tel" name="{{ f.html_name }}" id="{{ f.id_for_label }}" value="{{ f.value|default_if_none:'' }}" inputmode="tel" autocomplete="off"
+    class="form-control{% if f.errors %} is-invalid{% endif %}" placeholder="0991234567" maxlength="20"{% if f.errors %} aria-describedby="{{ f.id_for_label }}-error"{% endif %}>
+  {% for e in f.errors %}<div class="invalid-feedback" id="{{ f.id_for_label }}-error">{{ e }}</div>{% endfor %}
+</div>
+{% endwith %}

@@ -21,3 +21,16 @@ def test_conexion_no_es_superusuario():
         c.execute("SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user")
         usuario, es_super = c.fetchone()
     assert not es_super, f"{usuario} no debería ser superusuario"
+
+
+def test_nombre_de_esquema_peligroso_no_arranca(monkeypatch):
+    """DB_SCHEMA va dentro de SQL: un valor con comillas o espacios se rechaza antes de conectar."""
+    import importlib
+
+    import config.settings as ajustes
+
+    monkeypatch.setenv("DB_SCHEMA", 'x"; DROP SCHEMA public CASCADE; --')
+    with pytest.raises(Exception, match="DB_SCHEMA debe ser un nombre simple"):
+        importlib.reload(ajustes)
+    monkeypatch.setenv("DB_SCHEMA", "dentagest")
+    importlib.reload(ajustes)

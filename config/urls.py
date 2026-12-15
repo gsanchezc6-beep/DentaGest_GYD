@@ -21,5 +21,6 @@ urlpatterns = [
     path("reportes/", include("apps.reportes.urls")),
     path("usuarios/", include("apps.usuarios.urls")),
     path("configuracion/", include("apps.configuracion.urls")),
+    path("portal/", include("apps.portal.urls")),
     path("admin/", admin.site.urls),
 ]

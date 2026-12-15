@@ -7,6 +7,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from apps.bitacora.models import RegistroBitacora
@@ -66,6 +67,20 @@ def semana(request):
     })
 
 
+MINUTOS_PROPUESTOS = 30
+
+
+def _propuesto(fecha_texto=None):
+    """Primer horario libre: desde ahora (redondeado al siguiente cuarto de hora) o desde el inicio del día elegido."""
+    fecha = parse_date(fecha_texto) if fecha_texto else None
+    if fecha:
+        desde = timezone.make_aware(datetime.datetime.combine(fecha, datetime.time.min))
+    else:
+        ahora = services.ahora()
+        desde = ahora.replace(second=0, microsecond=0) + datetime.timedelta(minutes=-ahora.minute % 15)
+    return services.proximo_libre(desde, MINUTOS_PROPUESTOS)
+
+
 @login_required
 def formulario(request, pk=None):
     _solo_odontologa(request)
@@ -77,8 +92,14 @@ def formulario(request, pk=None):
         local = timezone.localtime(cita.inicio)
         inicial = {"paciente": cita.paciente_id, "servicio": cita.servicio_id, "fecha": local.date(), "hora": local.time(),
                    "duracion_minutos": cita.duracion_minutos}
-    else:
+    propuesto = None
+    if not cita:
         inicial = {k: request.GET[k] for k in ("paciente", "fecha", "hora") if request.GET.get(k)}
+        if "hora" not in inicial and request.method == "GET":
+            propuesto = _propuesto(inicial.get("fecha"))
+            if propuesto:
+                local = timezone.localtime(propuesto)
+                inicial.update(fecha=local.date(), hora=local.time())
     form = CitaForm(request.POST or None, initial=inicial)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -92,7 +113,7 @@ def formulario(request, pk=None):
         else:
             messages.success(request, f"{'Cita reprogramada' if cita else 'Cita agendada'}: {guardada.paciente}, {timezone.localtime(guardada.inicio):%d/%m %H:%M}.")
             return redirect(_url_dia(d["fecha"]))
-    return render(request, "agenda/formulario.html", {**contexto_app(request), "form": form, "cita": cita})
+    return render(request, "agenda/formulario.html", {**contexto_app(request), "form": form, "cita": cita, "propuesto": propuesto})
 
 
 @login_required

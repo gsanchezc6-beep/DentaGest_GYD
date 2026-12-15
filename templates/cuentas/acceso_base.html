@@ -14,6 +14,7 @@
             <h1 class="h4 fw-bold mb-1">{% block encabezado %}{{ marca.nombre }}{% endblock %}</h1>
             <p class="dg-subtitulo mb-0">{% block subtitulo %}Gestión del consultorio odontológico{% endblock %}</p>
           </div>
+          {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}" role="status">{{ m }}</div>{% endfor %}
           {% block tarjeta %}{% endblock %}
         </div></div>
       </div>
