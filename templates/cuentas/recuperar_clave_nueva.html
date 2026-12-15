@@ -1,0 +1,22 @@
+{% extends "cuentas/acceso_base.html" %}
+{% block titulo %}Nueva contraseña · DentaGest{% endblock %}
+{% block encabezado %}Nueva contraseña{% endblock %}
+{% block subtitulo %}{% endblock %}
+{% block tarjeta %}
+{% if validlink %}
+<form method="post" novalidate>{% csrf_token %}
+  {% for campo in form %}
+  <div class="form-floating dg-clave mb-3">
+    <input type="password" name="{{ campo.html_name }}" id="{{ campo.id_for_label }}" class="form-control {% if campo.errors %}is-invalid{% endif %}" placeholder="{{ campo.label }}" autocomplete="new-password" required>
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {% include "cuentas/_boton_ver_clave.html" with campo_id=campo.id_for_label %}
+    {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary w-100">Guardar contraseña</button>
+</form>
+{% else %}
+<div class="alert alert-warning">El enlace no es válido o ya venció. Pide uno nuevo.</div>
+<a class="btn btn-primary w-100" href="{% url 'password_reset' %}">Recuperar contraseña</a>
+{% endif %}
+{% endblock %}

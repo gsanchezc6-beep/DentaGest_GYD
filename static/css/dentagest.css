@@ -1,0 +1,106 @@
+/* Tema DentaGest: menta clínico sobre Bootstrap 5.3 */
+:root {
+  --dg-menta: #3cb39a;
+  --dg-menta-oscuro: #2a8f7a;
+  --dg-menta-claro: #e6f7f2;
+  --dg-texto: #1f3b36;
+  --bs-primary: var(--dg-menta);
+  --bs-primary-rgb: 60, 179, 154;
+  --bs-link-color: var(--dg-menta-oscuro);
+  --bs-link-hover-color: #1f6f5f;
+  --bs-link-color-rgb: 42, 143, 122;
+  --bs-link-hover-color-rgb: 31, 111, 95;
+  --bs-body-color: var(--dg-texto);
+  --bs-border-radius: .75rem;
+  --bs-font-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body { background: var(--dg-menta-claro); }
+
+.btn-primary {
+  --bs-btn-bg: var(--dg-menta);
+  --bs-btn-border-color: var(--dg-menta);
+  --bs-btn-hover-bg: var(--dg-menta-oscuro);
+  --bs-btn-hover-border-color: var(--dg-menta-oscuro);
+  --bs-btn-active-bg: var(--dg-menta-oscuro);
+  --bs-btn-active-border-color: var(--dg-menta-oscuro);
+  --bs-btn-disabled-bg: var(--dg-menta);
+  font-weight: 600;
+  padding: .7rem 1rem;
+}
+
+.form-control:focus {
+  border-color: var(--dg-menta);
+  box-shadow: 0 0 0 .25rem rgba(60, 179, 154, .25);
+}
+
+/* Pantallas de acceso (P-01 y recuperación) */
+.dg-acceso {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #d4f5ec 0%, #8fdcc8 50%, var(--dg-menta) 100%);
+  background-size: 200% 200%;
+  animation: dg-degradado 18s ease-in-out infinite alternate;
+}
+.dg-acceso > .container { position: relative; z-index: 1; }
+
+/* Burbujas difuminadas: solo transform y opacity (las anima la GPU, sin repintar). */
+.dg-burbuja {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .45);
+  filter: blur(40px);
+  will-change: transform;
+  animation: dg-flotar 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.dg-burbuja:nth-child(1) { width: 22rem; height: 22rem; top: -6rem; left: -6rem; }
+.dg-burbuja:nth-child(2) { width: 16rem; height: 16rem; bottom: -4rem; right: -3rem; animation-duration: 26s; animation-delay: -8s; }
+.dg-burbuja:nth-child(3) { width: 10rem; height: 10rem; top: 55%; left: 12%; background: rgba(255, 255, 255, .3); animation-duration: 30s; animation-delay: -14s; }
+
+@keyframes dg-flotar {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(4rem, 3rem) scale(1.15); }
+}
+@keyframes dg-degradado {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+
+.dg-acceso .card {
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1.5rem 3.5rem rgba(31, 59, 54, .2);
+  animation: dg-aparecer .5s ease-out both;
+}
+@keyframes dg-aparecer {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.dg-acceso .form-control { padding: .7rem .9rem; background: #f7fcfa; }
+
+/* Botón mostrar/ocultar contraseña dentro del campo */
+.dg-clave { position: relative; }
+.dg-clave .form-control { padding-right: 3rem; }
+.dg-ver-clave {
+  position: absolute; top: 1.8rem; right: .5rem; z-index: 5; /* centro del campo flotante, aunque haya mensaje de error debajo */
+  transform: translateY(-50%);
+  border: 0; background: transparent; color: #5c7a74;
+  width: 2.25rem; height: 2.25rem; border-radius: .5rem;
+  display: grid; place-items: center;
+}
+.dg-ver-clave:hover { color: var(--dg-menta-oscuro); background: var(--dg-menta-claro); }
+.dg-ver-clave:focus-visible { outline: 2px solid var(--dg-menta); }
+.dg-ver-clave .dg-ojo-cerrado { display: none; }
+.dg-ver-clave[aria-pressed="true"] .dg-ojo-abierto { display: none; }
+.dg-ver-clave[aria-pressed="true"] .dg-ojo-cerrado { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-acceso, .dg-burbuja, .dg-acceso .card { animation: none; }
+}
+.dg-subtitulo { color: #5c7a74; font-size: .9rem; }

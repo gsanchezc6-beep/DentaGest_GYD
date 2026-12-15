@@ -1,0 +1,6 @@
+Hola {{ user.get_username }}:
+
+Para crear una nueva contraseña abre este enlace (vence en 1 hora y sirve una sola vez):
+{{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+Si no lo pediste, ignora este correo.

@@ -1,0 +1,17 @@
+from django.contrib import admin
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from apps.cuentas.views import RecuperarClaveView, inicio
+
+urlpatterns = [
+    path("", inicio, name="inicio"),
+    path("ingresar/", auth_views.LoginView.as_view(template_name="cuentas/login.html", redirect_authenticated_user=True), name="login"),
+    path("salir/", auth_views.LogoutView.as_view(), name="logout"),
+    # Sin registro público (RF-01): las cuentas las crea el Administrador.
+    path("recuperar-clave/", RecuperarClaveView.as_view(), name="password_reset"),
+    path("recuperar-clave/enviado/", auth_views.PasswordResetDoneView.as_view(template_name="cuentas/recuperar_clave_enviado.html"), name="password_reset_done"),
+    path("recuperar-clave/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(template_name="cuentas/recuperar_clave_nueva.html"), name="password_reset_confirm"),
+    path("recuperar-clave/listo/", auth_views.PasswordResetCompleteView.as_view(template_name="cuentas/recuperar_clave_listo.html"), name="password_reset_complete"),
+    path("admin/", admin.site.urls),
+]

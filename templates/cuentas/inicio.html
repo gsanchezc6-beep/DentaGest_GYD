@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1 class="h4">Bienvenida, {{ user.first_name|default:user.get_username }}</h1>
+<p class="text-muted">Aquí irán las citas de hoy y los recordatorios de mañana (P-02).</p>
+{% endblock %}

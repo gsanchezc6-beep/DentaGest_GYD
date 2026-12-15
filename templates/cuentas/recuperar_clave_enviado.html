@@ -1,0 +1,8 @@
+{% extends "cuentas/acceso_base.html" %}
+{% block titulo %}Revisa tu correo · DentaGest{% endblock %}
+{% block encabezado %}Revisa tu correo{% endblock %}
+{% block subtitulo %}{% endblock %}
+{% block tarjeta %}
+<p class="text-center">Si el correo pertenece a una cuenta, recibirás un enlace para crear una nueva contraseña. Vence en 1 hora.</p>
+<a class="btn btn-primary w-100" href="{% url 'login' %}">Volver a iniciar sesión</a>
+{% endblock %}

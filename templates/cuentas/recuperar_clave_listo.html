@@ -1,0 +1,7 @@
+{% extends "cuentas/acceso_base.html" %}
+{% block titulo %}Contraseña actualizada · DentaGest{% endblock %}
+{% block encabezado %}Contraseña actualizada{% endblock %}
+{% block subtitulo %}Ya puedes ingresar con tu nueva contraseña.{% endblock %}
+{% block tarjeta %}
+<a class="btn btn-primary w-100" href="{% url 'login' %}">Iniciar sesión</a>
+{% endblock %}

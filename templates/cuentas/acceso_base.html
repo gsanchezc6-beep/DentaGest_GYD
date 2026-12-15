@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block principal %}
+<main class="dg-acceso">
+  <span class="dg-burbuja" aria-hidden="true"></span>
+  <span class="dg-burbuja" aria-hidden="true"></span>
+  <span class="dg-burbuja" aria-hidden="true"></span>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-9 col-md-6 col-lg-5 col-xl-4">
+        <div class="card"><div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <img src="{% static 'img/logo.svg' %}" alt="Logo DentaGest" class="logo mb-3" width="72" height="72">
+            <h1 class="h4 fw-bold mb-1">{% block encabezado %}DentaGest{% endblock %}</h1>
+            <p class="dg-subtitulo mb-0">{% block subtitulo %}Gestión del consultorio odontológico{% endblock %}</p>
+          </div>
+          {% block tarjeta %}{% endblock %}
+        </div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  // Mostrar u ocultar contraseña: cada botón apunta a su campo con data-dg-ver-clave.
+  document.querySelectorAll("[data-dg-ver-clave]").forEach(function (boton) {
+    var campo = document.getElementById(boton.dataset.dgVerClave);
+    boton.addEventListener("click", function () {
+      var ver = campo.type === "password";
+      campo.type = ver ? "text" : "password";
+      boton.setAttribute("aria-pressed", ver);
+      boton.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
+      campo.focus();
+    });
+  });
+</script>
+{% endblock %}

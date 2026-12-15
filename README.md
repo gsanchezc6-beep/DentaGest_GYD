@@ -1,23 +1,31 @@
-# DentaGest · Análisis estático
+# DentaGest
 
-Módulo evaluado en la práctica de análisis estático de Verificación y Validación de Software (UTEQ, 5.º B).
+Plataforma web de citas, pacientes, historia clínica básica y cobros para un consultorio odontológico (V&V de Software, UTEQ, 5.º B, Grupo 3).
 
-| Archivo | Contenido |
+| Carpeta | Contenido |
 |---|---|
-| `code.js` | Plugin de Figma que genera el prototipo navegable de DentaGest V3 (módulo analizado) |
-| `demo.html` | Versión HTML del prototipo (referencia, fuera del alcance del análisis) |
-| `manifest.json` | Manifiesto del plugin de Figma |
-| `eslint.config.js` | Configuración de ESLint usada en la práctica |
+| `config/` | Configuración de Django |
+| `apps/` | Módulos (`cuentas`, y en próximos incrementos `pacientes`, `servicios`, `agenda`, `cobros`, ...) con sus pruebas en `tests/` |
+| `templates/`, `static/` | Pantallas (Bootstrap) y recursos |
+| `docs/trazabilidad.md` | Requisito → código → pruebas |
+| `prototipo/` | Plugin de Figma del prototipo y su análisis estático y pruebas con Node (ver su README) |
 
-El primer commit contiene el código original sin cambios; las correcciones van en commits posteriores.
+## Puesta en marcha (Windows)
 
-## Ejecutar el análisis
-
-Requiere Node.js 20 o superior.
+Requiere Python 3.12 y PostgreSQL.
 
 ```
-npm install
-npm run lint
+uv venv --python 3.12 .venv
+uv pip install --python .venv -r requirements.txt
+copy .env.example .env      # completar valores
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py createsuperuser
+.venv\Scripts\python manage.py runserver
 ```
 
-`npm run lint:json` guarda el resultado en `reportes/eslint.json`.
+## Pruebas
+
+```
+.venv\Scripts\python -m coverage run -m pytest
+.venv\Scripts\python -m coverage report
+```

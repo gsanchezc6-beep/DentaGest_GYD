@@ -1,0 +1,37 @@
+from django.conf import settings
+from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
+from django.http import HttpResponseRedirect
+from django.shortcuts import render
+
+VENTANA_SEGUNDOS = 3600
+
+
+@login_required
+def inicio(request):
+    # P-02 llegará en el incremento de recordatorios; por ahora solo confirma el acceso.
+    return render(request, "cuentas/inicio.html")
+
+
+def _supera_limite(clave, maximo):
+    cache.add(clave, 0, VENTANA_SEGUNDOS)
+    return cache.incr(clave) > maximo
+
+
+class RecuperarClaveView(auth_views.PasswordResetView):
+    """Pide el enlace de recuperación. Responde igual exista o no el correo, y limita envíos por correo e IP."""
+
+    template_name = "cuentas/recuperar_clave.html"
+    email_template_name = "cuentas/recuperar_clave_correo.txt"
+    subject_template_name = "cuentas/recuperar_clave_asunto.txt"
+
+    def form_valid(self, form):
+        correo = form.cleaned_data["email"].strip().lower()
+        # shortcut: REMOTE_ADDR directo; detrás de un proxy en la nube habrá que leer X-Forwarded-For de forma confiable.
+        ip = self.request.META.get("REMOTE_ADDR", "")
+        bloqueado_correo = _supera_limite(f"recuperar:correo:{correo}", settings.RECUPERACION_MAX_POR_CORREO)
+        bloqueado_ip = _supera_limite(f"recuperar:ip:{ip}", settings.RECUPERACION_MAX_POR_IP)
+        if bloqueado_correo or bloqueado_ip:
+            return HttpResponseRedirect(self.get_success_url())  # misma respuesta, sin envío
+        return super().form_valid(form)
