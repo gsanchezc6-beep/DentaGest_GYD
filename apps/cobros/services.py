@@ -12,7 +12,7 @@ from .models import Cobro, CobroLinea
 
 MODULO = "Cobros"
 PORCENTAJE_DESCUENTO = Decimal("0.05")
-MINIMO_PARA_DESCUENTO = Decimal("50")
+MINIMO_PARA_DESCUENTO = Decimal(50)
 CENTAVO = Decimal("0.01")
 
 

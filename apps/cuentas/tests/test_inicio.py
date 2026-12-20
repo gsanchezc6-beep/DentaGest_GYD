@@ -36,7 +36,7 @@ def test_menu_odontologa_tiene_todo(odontologa):
 
 def test_menu_administrador_sin_modulos_clinicos_ni_ingresos(administrador):
     nombres = {m["nombre"] for m in menu_para(administrador)}
-    assert CONFIGURACION <= nombres
+    assert nombres >= CONFIGURACION
     assert not (nombres & CLINICOS)
 
 

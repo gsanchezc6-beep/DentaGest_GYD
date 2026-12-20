@@ -2,11 +2,10 @@
 import datetime
 import re
 
-from django.core.exceptions import ValidationError
-
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 

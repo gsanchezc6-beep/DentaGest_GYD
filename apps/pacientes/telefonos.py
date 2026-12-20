@@ -21,7 +21,7 @@ e164 = RegexValidator(r"^\+\d{8,15}$", "Teléfono en formato internacional no v�
 
 def normalizar(pais, texto):
     """«099 123 4567» con EC → «+593991234567». Acepta también el número con su prefijo (+593…, 593…)."""
-    bandera, nombre, prefijo, patron, ejemplo = PAISES[pais]
+    _bandera, nombre, prefijo, patron, ejemplo = PAISES[pais]
     digitos = re.sub(r"[\s\-().]", "", texto or "")
     if digitos.startswith("+"):
         digitos = digitos[1:]
@@ -30,7 +30,7 @@ def normalizar(pais, texto):
         digitos = digitos[len(prefijo):]
     elif digitos.startswith(prefijo) and len(digitos) > len(prefijo) + 8:
         digitos = digitos[len(prefijo):]
-    nacional = digitos[1:] if digitos.startswith("0") else digitos
+    nacional = digitos.removeprefix("0")
     if not digitos.isdigit() or not re.fullmatch(patron, nacional):
         if pais == "EC":
             raise ValidationError("Para Ecuador escribe un celular de 10 dígitos que empiece con 09, por ejemplo 0991234567.")

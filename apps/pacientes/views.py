@@ -6,7 +6,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.cuentas.paginacion import paginar
 from apps.cuentas.views import contexto_app
-
 from apps.portal import services as portal
 
 from . import services, telefonos

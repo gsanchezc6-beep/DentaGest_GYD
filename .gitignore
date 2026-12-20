@@ -5,3 +5,4 @@ node_modules/
 __pycache__/
 .coverage
 htmlcov/
+.ruff_cache/
