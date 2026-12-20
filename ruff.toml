@@ -1,0 +1,13 @@
+# Análisis estático de DentaGest (V&V, primer corte).
+# Ejecutar: ruff check apps config   ·   Corregir lo automático: ruff check apps config --fix
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*/migrations/*", "prototipo"]
+
+[lint]
+# E/F: errores y nombres sin usar (pyflakes y pycodestyle) · I: orden de importaciones
+# SIM: simplificaciones · RUF: reglas propias de Ruff · FURB: código más idiomático
+select = ["E4", "E7", "E9", "F", "I", "SIM", "RUF", "FURB"]
+# RUF001: el texto en español usa comillas y guiones tipográficos a propósito.
+# RUF012: falso positivo habitual en atributos de clase de Django (Meta, fields, choices).
+ignore = ["RUF001", "RUF012"]

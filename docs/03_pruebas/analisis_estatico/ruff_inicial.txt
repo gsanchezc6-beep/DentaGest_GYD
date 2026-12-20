@@ -1,0 +1,447 @@
+ruff 0.17.8
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> apps/bitacora/tests/test_bitacora.py:86:9
+   |
+84 |       tabla = RegistroBitacora._meta.db_table
+85 |       for sql in (f"UPDATE {tabla} SET detalle = 'x' WHERE id = %s", f"DELETE FROM {tabla} WHERE id = %s", f"TRUNCATE {tabla}"):
+86 | /         with pytest.raises((InternalError, IntegrityError, ProgrammingError)):
+87 | |             with transaction.atomic(), connection.cursor() as c:
+   | |________________________________________________________________^
+88 |                   c.execute(sql, [r.pk] if "%s" in sql else None)
+89 |       assert RegistroBitacora.objects.filter(pk=r.pk, detalle="").exists()
+   |
+help: Combine `with` statements
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> apps/cobros/services.py:15:33
+   |
+13 | MODULO = "Cobros"
+14 | PORCENTAJE_DESCUENTO = Decimal("0.05")
+15 | MINIMO_PARA_DESCUENTO = Decimal("50")
+   |                                 ^^^^
+16 | CENTAVO = Decimal("0.01")
+   |
+help: Replace with `50`
+   |
+14 | PORCENTAJE_DESCUENTO = Decimal("0.05")
+   - MINIMO_PARA_DESCUENTO = Decimal("50")
+15 + MINIMO_PARA_DESCUENTO = Decimal(50)
+16 | CENTAVO = Decimal("0.01")
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> apps/cobros/tests/test_cobros.py:90:69
+   |
+88 | @pytest.mark.django_db
+89 | def test_ejemplo_del_requisito_consulta_y_dos_resinas_extensas():
+90 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))])
+   |                                                                     ^^^
+91 |     assert r == {"subtotal": Decimal("55.00"), "elegible": Decimal("50.00"), "descuento": Decimal("2.50"), "total": Decimal("52.50")}
+   |
+help: Replace with `5`
+   |
+89 | def test_ejemplo_del_requisito_consulta_y_dos_resinas_extensas():
+   -     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))])
+90 +     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Resina extensa"), 2, Decimal("25"))])
+91 |     assert r == {"subtotal": Decimal("55.00"), "elegible": Decimal("50.00"), "descuento": Decimal("2.50"), "total": Decimal("52.50")}
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+  --> apps/cobros/tests/test_cobros.py:90:110
+   |
+88 | @pytest.mark.django_db
+89 | def test_ejemplo_del_requisito_consulta_y_dos_resinas_extensas():
+90 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))])
+   |                                                                                                              ^^^^
+91 |     assert r == {"subtotal": Decimal("55.00"), "elegible": Decimal("50.00"), "descuento": Decimal("2.50"), "total": Decimal("52.50")}
+   |
+help: Replace with `25`
+   |
+89 | def test_ejemplo_del_requisito_consulta_y_dos_resinas_extensas():
+   -     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))])
+90 +     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal(25))])
+91 |     assert r == {"subtotal": Decimal("55.00"), "elegible": Decimal("50.00"), "descuento": Decimal("2.50"), "total": Decimal("52.50")}
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:109:69
+    |
+107 | def test_no_elegibles_no_suman_para_el_descuento():
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+    |                                                                     ^^^
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+help: Replace with `5`
+    |
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+    -     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+109 +     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Radiografía periapical"), 2, Decimal("8")),
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:109:118
+    |
+107 | def test_no_elegibles_no_suman_para_el_descuento():
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+    |                                                                                                                      ^^^
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+help: Replace with `8`
+    |
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+    -     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+109 +     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal(8)),
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:110:63
+    |
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+    |                                                               ^^^^^
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+help: Replace with `150`
+    |
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+    -                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+110 +                            (_s("Prótesis dental"), 1, Decimal(150)), (_s("Ortodoncia"), 1, Decimal("400"))])
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:110:102
+    |
+108 |     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+110 |                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+    |                                                                                                      ^^^^^
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+help: Replace with `400`
+    |
+109 |     r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
+    -                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+110 +                            (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal(400))])
+111 |     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:186:48
+    |
+185 | def test_el_servicio_tambien_impide_cobrar_dos_veces(dra, cita):
+186 |     lineas = [(_s("Resina simple"), 1, Decimal("15"))]
+    |                                                ^^^^
+187 |     services.cobrar(cita, lineas, dra)
+188 |     with pytest.raises(services.CobroNoValido):
+    |
+help: Replace with `15`
+    |
+185 | def test_el_servicio_tambien_impide_cobrar_dos_veces(dra, cita):
+    -     lineas = [(_s("Resina simple"), 1, Decimal("15"))]
+186 +     lineas = [(_s("Resina simple"), 1, Decimal(15))]
+187 |     services.cobrar(cita, lineas, dra)
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:237:59
+    |
+235 |     c1 = _cita(paciente, _s("Resina simple"), dia=hoy, hora="08:30")
+236 |     c2 = _cita(_paciente("Lucía Zambrano", "0987776655"), _s("Resina extensa"), dia=hoy, hora="09:00")
+237 |     services.cobrar(c1, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+    |                                                           ^^^^
+238 |     services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal("25"))], dra)
+239 |     html = cliente.get(reverse("cobros:lista")).content.decode()
+    |
+help: Replace with `15`
+    |
+236 |     c2 = _cita(_paciente("Lucía Zambrano", "0987776655"), _s("Resina extensa"), dia=hoy, hora="09:00")
+    -     services.cobrar(c1, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+237 +     services.cobrar(c1, [(_s("Resina simple"), 1, Decimal(15))], dra)
+238 |     services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal("25"))], dra)
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:238:60
+    |
+236 |     c2 = _cita(_paciente("Lucía Zambrano", "0987776655"), _s("Resina extensa"), dia=hoy, hora="09:00")
+237 |     services.cobrar(c1, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+238 |     services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal("25"))], dra)
+    |                                                            ^^^^
+239 |     html = cliente.get(reverse("cobros:lista")).content.decode()
+240 |     assert "José Cedeño" in html and "Lucía Zambrano" in html
+    |
+help: Replace with `25`
+    |
+237 |     services.cobrar(c1, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+    -     services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal("25"))], dra)
+238 +     services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal(25))], dra)
+239 |     html = cliente.get(reverse("cobros:lista")).content.decode()
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:249:63
+    |
+247 |     pendiente = _cita(paciente, _s("Resina simple"), hora="09:00")
+248 |     pagada = _cita(paciente, _s("Resina simple"), hora="10:00")
+249 |     services.cobrar(pagada, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+    |                                                               ^^^^
+250 |     html = cliente.get(reverse("agenda:dia"), {"fecha": _lunes().isoformat()}).content.decode()
+251 |     assert reverse("cobros:nuevo", args=[pendiente.pk]) in html
+    |
+help: Replace with `15`
+    |
+248 |     pagada = _cita(paciente, _s("Resina simple"), hora="10:00")
+    -     services.cobrar(pagada, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+249 +     services.cobrar(pagada, [(_s("Resina simple"), 1, Decimal(15))], dra)
+250 |     html = cliente.get(reverse("agenda:dia"), {"fecha": _lunes().isoformat()}).content.decode()
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:257:66
+    |
+255 | def test_inicio_muestra_ingresos_de_hoy(cliente, dra, paciente):
+256 |     c = _cita(paciente, _s("Resina extensa"), dia=timezone.localdate(), hora="08:30")
+257 |     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+    |                                                                  ^^^
+258 |     assert "$52,50" in cliente.get(reverse("inicio")).content.decode()
+    |
+help: Replace with `5`
+    |
+256 |     c = _cita(paciente, _s("Resina extensa"), dia=timezone.localdate(), hora="08:30")
+    -     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+257 +     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+258 |     assert "$52,50" in cliente.get(reverse("inicio")).content.decode()
+    |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/cobros/tests/test_cobros.py:257:107
+    |
+255 | def test_inicio_muestra_ingresos_de_hoy(cliente, dra, paciente):
+256 |     c = _cita(paciente, _s("Resina extensa"), dia=timezone.localdate(), hora="08:30")
+257 |     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+    |                                                                                                           ^^^^
+258 |     assert "$52,50" in cliente.get(reverse("inicio")).content.decode()
+    |
+help: Replace with `25`
+    |
+256 |     c = _cita(paciente, _s("Resina extensa"), dia=timezone.localdate(), hora="08:30")
+    -     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+257 +     services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal(25))], dra)
+258 |     assert "$52,50" in cliente.get(reverse("inicio")).content.decode()
+    |
+
+SIM300 [*] Yoda condition detected
+  --> apps/cuentas/tests/test_inicio.py:39:12
+   |
+37 | def test_menu_administrador_sin_modulos_clinicos_ni_ingresos(administrador):
+38 |     nombres = {m["nombre"] for m in menu_para(administrador)}
+39 |     assert CONFIGURACION <= nombres
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^
+40 |     assert not (nombres & CLINICOS)
+   |
+help: Rewrite as `nombres >= CONFIGURACION`
+   |
+38 |     nombres = {m["nombre"] for m in menu_para(administrador)}
+   -     assert CONFIGURACION <= nombres
+39 +     assert nombres >= CONFIGURACION
+40 |     assert not (nombres & CLINICOS)
+   |
+
+RUF059 Unpacked variable `bandera` is never used
+  --> apps/pacientes/telefonos.py:24:5
+   |
+22 | def normalizar(pais, texto):
+23 |     """«099 123 4567» con EC → «+593991234567». Acepta también el número con su prefijo (+593…, 593…)."""
+24 |     bandera, nombre, prefijo, patron, ejemplo = PAISES[pais]
+   |     ^^^^^^^
+25 |     digitos = re.sub(r"[\s\-().]", "", texto or "")
+26 |     if digitos.startswith("+"):
+   |
+help: Prefix it with an underscore or any other dummy variable pattern
+   |
+23 |     """«099 123 4567» con EC → «+593991234567». Acepta también el número con su prefijo (+593…, 593…)."""
+   -     bandera, nombre, prefijo, patron, ejemplo = PAISES[pais]
+24 +     _bandera, nombre, prefijo, patron, ejemplo = PAISES[pais]
+25 |     digitos = re.sub(r"[\s\-().]", "", texto or "")
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB188 [*] Prefer `str.removeprefix()` over conditionally replacing with slice.
+  --> apps/pacientes/telefonos.py:33:16
+   |
+31 |     elif digitos.startswith(prefijo) and len(digitos) > len(prefijo) + 8:
+32 |         digitos = digitos[len(prefijo):]
+33 |     nacional = digitos[1:] if digitos.startswith("0") else digitos
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |     if not digitos.isdigit() or not re.fullmatch(patron, nacional):
+35 |         if pais == "EC":
+   |
+help: Use removeprefix instead of ternary expression conditional upon startswith.
+   |
+32 |         digitos = digitos[len(prefijo):]
+   -     nacional = digitos[1:] if digitos.startswith("0") else digitos
+33 +     nacional = digitos.removeprefix("0")
+34 |     if not digitos.isdigit() or not re.fullmatch(patron, nacional):
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> apps/pacientes/tests/test_pacientes.py:2:1
+   |
+ 1 |   """RF-02 Pacientes: registrar, editar y buscar. RNF-03: consentimiento. RF-10: queda en la bitácora. RF-01: solo la odontóloga."""
+ 2 | / import datetime
+ 3 | | import re
+ 4 | |
+ 5 | | from django.core.exceptions import ValidationError
+ 6 | |
+ 7 | | import pytest
+ 8 | | from django.contrib.auth import get_user_model
+ 9 | | from django.contrib.auth.models import Group
+10 | | from django.urls import reverse
+11 | | from django.utils import timezone
+12 | |
+13 | | from apps.bitacora.models import RegistroBitacora
+14 | | from apps.cuentas.roles import ADMINISTRADOR, ODONTOLOGA
+15 | | from apps.pacientes.models import Paciente
+16 | | from apps.pacientes.services import edad, es_menor
+   | |__________________________________________________^
+17 |
+18 |   HOY = datetime.date(2026, 12, 15)
+   |
+help: Organize imports
+  |
+4 |
+  - from django.core.exceptions import ValidationError
+  -
+5 | import pytest
+6 | from django.contrib.auth import get_user_model
+7 | from django.contrib.auth.models import Group
+8 + from django.core.exceptions import ValidationError
+9 | from django.urls import reverse
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> apps/pacientes/views.py:1:1
+   |
+ 1 | / from django.contrib import messages
+ 2 | | from django.contrib.auth.decorators import login_required
+ 3 | | from django.core.exceptions import PermissionDenied
+ 4 | | from django.db.models import Q
+ 5 | | from django.shortcuts import get_object_or_404, redirect, render
+ 6 | |
+ 7 | | from apps.cuentas.paginacion import paginar
+ 8 | | from apps.cuentas.views import contexto_app
+ 9 | |
+10 | | from apps.portal import services as portal
+11 | |
+12 | | from . import services, telefonos
+13 | | from .forms import PacienteForm
+14 | | from .models import Paciente
+   | |____________________________^
+help: Organize imports
+  |
+8 | from apps.cuentas.views import contexto_app
+  -
+9 | from apps.portal import services as portal
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> apps/portal/services.py:40:5
+   |
+38 |       """Crea (o renueva) la cuenta del paciente y le envía por correo su usuario y una contraseña temporal de 24 h.
+39 |       Si el correo no sale, no queda nada guardado."""
+40 | /     from apps.configuracion.models import Configuracion
+41 | |     from .models import AccesoPaciente
+   | |______________________________________^
+42 |
+43 |       motivo = motivo_sin_acceso(paciente)
+   |
+help: Organize imports
+   |
+40 |     from apps.configuracion.models import Configuracion
+41 +
+42 |     from .models import AccesoPaciente
+   |
+
+FURB157 [*] Verbose expression in `Decimal` constructor
+   --> apps/reportes/tests/test_reportes.py:109:74
+    |
+107 |     meses = services.ingresos_por_mes(ANIO)
+108 |     assert len(meses) == 12
+109 |     assert [m["total"] for m in meses[:3]] == [Decimal("40.00"), Decimal("0"), Decimal("5.00")]
+    |                                                                          ^^^
+110 |     assert meses[0]["cobros"] == 2 and meses[0]["nombre"] == "Enero"
+    |
+help: Replace with `0`
+    |
+108 |     assert len(meses) == 12
+    -     assert [m["total"] for m in meses[:3]] == [Decimal("40.00"), Decimal("0"), Decimal("5.00")]
+109 +     assert [m["total"] for m in meses[:3]] == [Decimal("40.00"), Decimal(0), Decimal("5.00")]
+110 |     assert meses[0]["cobros"] == 2 and meses[0]["nombre"] == "Enero"
+    |
+
+RUF059 Unpacked variable `jose` is never used
+   --> apps/reportes/tests/test_reportes.py:199:5
+    |
+198 | def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
+199 |     jose, ana, _ = historial
+    |     ^^^^
+200 |     r = services.pacientes_frecuentes(*PERIODO)
+201 |     assert [(f["paciente"].nombres, f["visitas"], f["inasistencias"], f["pagado"]) for f in r["filas"]] == [
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+198 | def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
+    -     jose, ana, _ = historial
+199 +     _jose, ana, _ = historial
+200 |     r = services.pacientes_frecuentes(*PERIODO)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `ana` is never used
+   --> apps/reportes/tests/test_reportes.py:199:11
+    |
+198 | def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
+199 |     jose, ana, _ = historial
+    |           ^^^
+200 |     r = services.pacientes_frecuentes(*PERIODO)
+201 |     assert [(f["paciente"].nombres, f["visitas"], f["inasistencias"], f["pagado"]) for f in r["filas"]] == [
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+198 | def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
+    -     jose, ana, _ = historial
+199 +     jose, _ana, _ = historial
+200 |     r = services.pacientes_frecuentes(*PERIODO)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+E741 Ambiguous variable name: `l`
+  --> apps/reportes/views.py:54:65
+   |
+52 |         return _csv(f"cierre-de-caja-{fecha:%Y-%m-%d}", ["Hora", "Paciente", "Servicios", "Subtotal", "Descuento", "Total"], [
+53 |             [timezone.localtime(c.fecha).strftime("%H:%M"), c.paciente.nombres,
+54 |              ", ".join(f"{l.servicio.nombre} x{l.cantidad}" for l in c.lineas.all()), c.subtotal, c.descuento, c.total]
+   |                                                                 ^
+55 |             for c in datos["cobros"]])
+56 |     return render(request, "reportes/caja.html", {
+   |
+
+Found 24 errors.
+[*] 19 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`).
+14	FURB157	[*] verbose-decimal-constructor
+ 3	I001   	[*] unsorted-imports
+ 3	RUF059 	[ ] unused-unpacked-variable
+ 1	E741   	[ ] ambiguous-variable-name
+ 1	SIM117 	[ ] multiple-with-statements
+ 1	FURB188	[*] slice-to-remove-prefix-or-suffix
+ 1	SIM300 	[*] yoda-conditions
+Found 24 errors.
+[*] 19 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`).

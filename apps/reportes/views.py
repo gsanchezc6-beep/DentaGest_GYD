@@ -51,7 +51,7 @@ def caja(request):
     if request.GET.get("formato") == "csv":
         return _csv(f"cierre-de-caja-{fecha:%Y-%m-%d}", ["Hora", "Paciente", "Servicios", "Subtotal", "Descuento", "Total"], [
             [timezone.localtime(c.fecha).strftime("%H:%M"), c.paciente.nombres,
-             ", ".join(f"{l.servicio.nombre} x{l.cantidad}" for l in c.lineas.all()), c.subtotal, c.descuento, c.total]
+             ", ".join(f"{linea.servicio.nombre} x{linea.cantidad}" for linea in c.lineas.all()), c.subtotal, c.descuento, c.total]
             for c in datos["cobros"]])
     return render(request, "reportes/caja.html", {
         **contexto_app(request), "fecha": fecha, "caja": datos, "periodo": f"{fecha:%d/%m/%Y}",

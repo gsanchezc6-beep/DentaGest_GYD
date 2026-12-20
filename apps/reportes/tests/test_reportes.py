@@ -106,7 +106,7 @@ def test_ingresos_por_mes(paciente):
     _cobro(paciente, _en(datetime.date(ANIO + 1, 1, 2)), [(_s("Resina simple"), 1, "15")])  # otro año
     meses = services.ingresos_por_mes(ANIO)
     assert len(meses) == 12
-    assert [m["total"] for m in meses[:3]] == [Decimal("40.00"), Decimal("0"), Decimal("5.00")]
+    assert [m["total"] for m in meses[:3]] == [Decimal("40.00"), Decimal(0), Decimal("5.00")]
     assert meses[0]["cobros"] == 2 and meses[0]["nombre"] == "Enero"
 
 
@@ -196,7 +196,7 @@ PERIODO = (datetime.date(ANIO, 1, 1), datetime.date(ANIO, 12, 31))
 
 
 def test_pacientes_frecuentes_ordena_por_visitas_y_calcula_lo_pagado(historial):
-    jose, ana, _ = historial
+    _jose, _ana, _ = historial
     r = services.pacientes_frecuentes(*PERIODO)
     assert [(f["paciente"].nombres, f["visitas"], f["inasistencias"], f["pagado"]) for f in r["filas"]] == [
         ("José Cedeño", 3, 1, Decimal("45.00")), ("Ana Vera", 1, 0, Decimal("5.00"))]

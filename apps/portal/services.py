@@ -38,6 +38,7 @@ def enviar_acceso(paciente, actor):
     """Crea (o renueva) la cuenta del paciente y le envía por correo su usuario y una contraseña temporal de 24 h.
     Si el correo no sale, no queda nada guardado."""
     from apps.configuracion.models import Configuracion
+
     from .models import AccesoPaciente
 
     motivo = motivo_sin_acceso(paciente)

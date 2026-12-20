@@ -87,7 +87,7 @@ def _datos(*lineas, sesiones=()):
 
 @pytest.mark.django_db
 def test_ejemplo_del_requisito_consulta_y_dos_resinas_extensas():
-    r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))])
+    r = services.calcular([(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Resina extensa"), 2, Decimal(25))])
     assert r == {"subtotal": Decimal("55.00"), "elegible": Decimal("50.00"), "descuento": Decimal("2.50"), "total": Decimal("52.50")}
 
 
@@ -106,8 +106,8 @@ def test_limite_de_50_dolares_y_redondeo(precio, descuento):
 @pytest.mark.django_db
 def test_no_elegibles_no_suman_para_el_descuento():
     # consulta, radiografía, prótesis (desde), ortodoncia (valoración): nada es elegible
-    r = services.calcular([(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Radiografía periapical"), 2, Decimal("8")),
-                           (_s("Prótesis dental"), 1, Decimal("150")), (_s("Ortodoncia"), 1, Decimal("400"))])
+    r = services.calcular([(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Radiografía periapical"), 2, Decimal(8)),
+                           (_s("Prótesis dental"), 1, Decimal(150)), (_s("Ortodoncia"), 1, Decimal(400))])
     assert r["elegible"] == Decimal("0.00") and r["descuento"] == Decimal("0.00") and r["total"] == Decimal("571.00")
 
 
@@ -183,7 +183,7 @@ def test_cita_no_se_cobra_dos_veces(cliente, cita):
 
 
 def test_el_servicio_tambien_impide_cobrar_dos_veces(dra, cita):
-    lineas = [(_s("Resina simple"), 1, Decimal("15"))]
+    lineas = [(_s("Resina simple"), 1, Decimal(15))]
     services.cobrar(cita, lineas, dra)
     with pytest.raises(services.CobroNoValido):
         services.cobrar(Cita.objects.get(pk=cita.pk), lineas, dra)
@@ -234,8 +234,8 @@ def test_lista_de_cobros_del_dia_con_total(cliente, dra, paciente):
     hoy = timezone.localdate()
     c1 = _cita(paciente, _s("Resina simple"), dia=hoy, hora="08:30")
     c2 = _cita(_paciente("Lucía Zambrano", "0987776655"), _s("Resina extensa"), dia=hoy, hora="09:00")
-    services.cobrar(c1, [(_s("Resina simple"), 1, Decimal("15"))], dra)
-    services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal("25"))], dra)
+    services.cobrar(c1, [(_s("Resina simple"), 1, Decimal(15))], dra)
+    services.cobrar(c2, [(_s("Resina extensa"), 2, Decimal(25))], dra)
     html = cliente.get(reverse("cobros:lista")).content.decode()
     assert "José Cedeño" in html and "Lucía Zambrano" in html
     assert "$62,50" in html  # 15 + (50 - 2,50)
@@ -246,7 +246,7 @@ def test_lista_de_cobros_del_dia_con_total(cliente, dra, paciente):
 def test_agenda_muestra_cobrar_o_pagado(cliente, dra, paciente):
     pendiente = _cita(paciente, _s("Resina simple"), hora="09:00")
     pagada = _cita(paciente, _s("Resina simple"), hora="10:00")
-    services.cobrar(pagada, [(_s("Resina simple"), 1, Decimal("15"))], dra)
+    services.cobrar(pagada, [(_s("Resina simple"), 1, Decimal(15))], dra)
     html = cliente.get(reverse("agenda:dia"), {"fecha": _lunes().isoformat()}).content.decode()
     assert reverse("cobros:nuevo", args=[pendiente.pk]) in html
     assert reverse("cobros:nuevo", args=[pagada.pk]) not in html and "Pagado $15,00" in html
@@ -254,7 +254,7 @@ def test_agenda_muestra_cobrar_o_pagado(cliente, dra, paciente):
 
 def test_inicio_muestra_ingresos_de_hoy(cliente, dra, paciente):
     c = _cita(paciente, _s("Resina extensa"), dia=timezone.localdate(), hora="08:30")
-    services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal("5")), (_s("Resina extensa"), 2, Decimal("25"))], dra)
+    services.cobrar(c, [(_s("Consulta odontológica"), 1, Decimal(5)), (_s("Resina extensa"), 2, Decimal(25))], dra)
     assert "$52,50" in cliente.get(reverse("inicio")).content.decode()
 
 

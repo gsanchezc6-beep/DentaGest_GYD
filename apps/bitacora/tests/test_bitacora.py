@@ -83,9 +83,8 @@ def test_la_base_rechaza_update_y_delete_directos():
     r = registrar(u, "Pacientes", RegistroBitacora.CREAR, "x")
     tabla = RegistroBitacora._meta.db_table
     for sql in (f"UPDATE {tabla} SET detalle = 'x' WHERE id = %s", f"DELETE FROM {tabla} WHERE id = %s", f"TRUNCATE {tabla}"):
-        with pytest.raises((InternalError, IntegrityError, ProgrammingError)):
-            with transaction.atomic(), connection.cursor() as c:
-                c.execute(sql, [r.pk] if "%s" in sql else None)
+        with pytest.raises((InternalError, IntegrityError, ProgrammingError)), transaction.atomic(), connection.cursor() as c:
+            c.execute(sql, [r.pk] if "%s" in sql else None)
     assert RegistroBitacora.objects.filter(pk=r.pk, detalle="").exists()
 
 
